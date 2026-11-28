@@ -16,7 +16,7 @@ clubkiss_line_worker_default.fetch = async function(req,env,ctx) {
  return reply({ok:true,customers:rows.results});
  }
  if(d.action==="history"){
- const rows=await db.prepare("SELECT visit_id,business_day,time,first_visit,cast_ids,cancelled FROM customer_visits WHERE customer_id=? ORDER BY time DESC LIMIT 100").bind(String(d.id)).all();
+ const rows=await db.prepare("SELECT v.visit_id,v.business_day,v.time,v.first_visit,v.cast_ids,v.cancelled,(SELECT cast_name FROM customer_outcomes o WHERE o.customer_id=v.customer_id AND o.visit_id=v.visit_id AND o.kind='send') AS send_cast,(SELECT cast_name FROM customer_outcomes o WHERE o.customer_id=v.customer_id AND o.visit_id=v.visit_id AND o.kind='drink') AS drink_cast FROM customer_visits v WHERE v.customer_id=? ORDER BY time DESC LIMIT 100").bind(String(d.id)).all();
  return reply({ok:true,visits:rows.results});
  }
  if(d.action==="rename"){
@@ -38,6 +38,12 @@ clubkiss_line_worker_default.fetch = async function(req,env,ctx) {
  if(d.action==="rates"){
  const rows=await db.prepare("SELECT j.value AS cast_id,COUNT(DISTINCT v.customer_id) AS total,COUNT(DISTINCT CASE WHEN EXISTS (SELECT 1 FROM customer_visits r WHERE r.customer_id=v.customer_id AND r.cancelled=0 AND r.business_day>v.business_day) THEN v.customer_id END) AS repeated FROM customer_visits v,json_each(v.cast_ids) j WHERE v.first_visit=1 AND v.cancelled=0 GROUP BY j.value").all();
  return reply({ok:true,rates:rows.results});
+ }
+ if(d.action==="outcome"){
+ const kind=String(d.kind), cast=String(d.cast||"").trim().slice(0,80);
+ if(!["send","drink"].includes(kind)||!cast)return reply({error:"Invalid outcome"},400);
+ const result=await db.prepare("INSERT INTO customer_outcomes(customer_id,visit_id,kind,cast_name) SELECT customer_id,visit_id,?,? FROM customer_visits WHERE customer_id=? AND visit_id=? AND cancelled=0 ON CONFLICT(customer_id,visit_id,kind) DO UPDATE SET cast_name=excluded.cast_name").bind(kind,cast,String(d.id),String(d.visit_id)).run();
+ return reply({ok:true,added:result.meta.changes>0});
  }
  return reply({error:"Unknown action"},400);
  }catch(e){return reply({error:"Database operation failed"},500);}
