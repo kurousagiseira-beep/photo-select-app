@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {normalizeGuestNames,saveGuestNames,readGuestNames,deleteGuestNames} from './guest-names.mjs';
+const data=new Map();
+const env={STAFF_PIN:'test-pin',KISS_DATA:{put:async(k,v)=>data.set(k,v),get:async(k)=>JSON.parse(data.get(k)||'null'),delete:async(k)=>data.delete(k)}};
+assert.deepEqual(normalizeGuestNames(null,2),['','']);
+assert.deepEqual(normalizeGuestNames([' ゆい ',''],2),['ゆい','']);
+assert.throws(()=>normalizeGuestNames(['a'],2));
+await saveGuestNames(env,'visit-1',['ゆい',''],2);
+await assert.rejects(readGuestNames(env,'visit-1','wrong'));
+assert.deepEqual(await readGuestNames(env,'visit-1','test-pin'),['ゆい','']);
+await deleteGuestNames(env,'visit-1','test-pin');
+assert.deepEqual(await readGuestNames(env,'visit-1','test-pin'),[]);
