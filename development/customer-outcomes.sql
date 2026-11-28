@@ -1,0 +1,1 @@
+CREATE TABLE IF NOT EXISTS customer_outcomes (customer_id TEXT NOT NULL, visit_id TEXT NOT NULL, kind TEXT NOT NULL CHECK(kind IN ('send','drink')), cast_name TEXT NOT NULL, PRIMARY KEY(customer_id,visit_id,kind), FOREIGN KEY(customer_id,visit_id) REFERENCES customer_visits(customer_id,visit_id) ON DELETE CASCADE);

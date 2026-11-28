@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {allocate,businessDay,conversion} from './scheduling.mjs';
+const groups=[{ids:['a','b'],duration:10},{ids:['c'],duration:20}];
+assert.equal(allocate(groups,100,[{id:'a',start:100,end:110}])[0].start,110);
+assert.equal(allocate(groups,100,[{id:'z',start:100,end:200}])[0].start,100);
+assert.equal(allocate(groups,100,[{id:'a',start:100,end:400}]),null);
+assert.equal(businessDay(Date.parse('2026-11-30T16:00:00Z')),'2026-11-30');
+const [a]=conversion([{completedCastIds:['a','a'],confirmed:true,sendIds:['a']},{completedCastIds:['a'],confirmed:false}]);
+assert.equal(a.served,2);assert.equal(a.confirmed,1);assert.equal(a.sendRate,1);
+console.log('ok');

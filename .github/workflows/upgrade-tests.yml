@@ -1,0 +1,18 @@
+name: Upgrade regression tests
+on:
+  pull_request:
+  push:
+    branches: [upgrade/live-schedule]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node development/scheduling.test.mjs
+      - run: node development/guest-names.test.mjs
+      - run: node development/customer-worker.test.mjs
