@@ -26,6 +26,19 @@ clubkiss_line_worker_default.fetch = async function(req,env,ctx) {
  if(d.action==="delete"){
  await db.batch([db.prepare("DELETE FROM customer_visits WHERE customer_id=?").bind(String(d.id)),db.prepare("DELETE FROM customers WHERE id=?").bind(String(d.id))]);return reply({ok:true});
  }
+ if(d.action==="revisit"){
+ const id=String(d.id||"");
+ const customer=await db.prepare("SELECT id FROM customers WHERE id=?").bind(id).first();
+ if(!customer)return reply({error:"Customer not found"},404);
+ const now=Date.now();
+ const day=new Date(now+9*3600000-18*3600000).toISOString().slice(0,10);
+ const result=await db.prepare("INSERT INTO customer_visits (customer_id,visit_id,business_day,time,first_visit,cast_ids,cancelled) VALUES (?,?,?,?,0,'[]',0) ON CONFLICT(customer_id,business_day) DO NOTHING").bind(id,crypto.randomUUID(),day,now).run();
+ return reply({ok:true,added:result.meta.changes===1});
+ }
+ if(d.action==="rates"){
+ const rows=await db.prepare("SELECT j.value AS cast_id,COUNT(DISTINCT v.customer_id) AS total,COUNT(DISTINCT CASE WHEN EXISTS (SELECT 1 FROM customer_visits r WHERE r.customer_id=v.customer_id AND r.cancelled=0 AND r.business_day>v.business_day) THEN v.customer_id END) AS repeated FROM customer_visits v,json_each(v.cast_ids) j WHERE v.first_visit=1 AND v.cancelled=0 GROUP BY j.value").all();
+ return reply({ok:true,rates:rows.results});
+ }
  return reply({error:"Unknown action"},400);
  }catch(e){return reply({error:"Database operation failed"},500);}
 };
