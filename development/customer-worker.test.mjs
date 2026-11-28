@@ -16,4 +16,12 @@ assert.equal((await worker.fetch(req('/photo/submit',{partySize:1,guestNames:[''
 assert.equal(writes,before);
 assert.equal((await (await worker.fetch(req('/photo/submit',{partySize:1,guestNames:['test'],guestSelections:[['a']]}),env,{})).json()).customerSaved,true);
 assert.equal(writes,before+2);
+assert.equal((await worker.fetch(req('/photo/customer-admin',{action:'list'},'wrong'),env,{})).status,401);
+const beforeCancel=writes;
+await worker.fetch(req('/photo/status',{id:'test',status:'cancel'}),env,{});
+assert.equal(writes,beforeCancel+1);
+const broken={...env,CUSTOMER_DB:{...env.CUSTOMER_DB,async batch(){throw Error('test failure')}}};
+const receipt=await worker.fetch(req('/photo/submit',{partySize:1,guestNames:['test'],guestSelections:[['a']]}),broken,{});
+assert.equal(receipt.status,200);
+assert.equal((await receipt.json()).customerSaved,false);
 console.log('Customer adapter mock tests passed');
