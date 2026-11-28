@@ -86,3 +86,16 @@ clubkiss_line_worker_default.fetch = async function(req,env,ctx) {
  return reply({error:"Unknown action"},400);
  }catch(e){return reply({error:"Database operation failed"},500);}
 };
+
+// Synchronize successful cancellation with customer visit history.
+const kissCustomerCancelPrevious = clubkiss_line_worker_default.fetch;
+clubkiss_line_worker_default.fetch = async function(req,env,ctx){
+ if(new URL(req.url).pathname!=="/photo/status"||req.method!=="POST")return kissCustomerCancelPrevious.call(this,req,env,ctx);
+ let d;try{d=await req.clone().json()}catch{return kissCustomerCancelPrevious.call(this,req,env,ctx)}
+ const res=await kissCustomerCancelPrevious.call(this,req,env,ctx);
+ if(res.ok&&d.status==="cancel"&&d.id){
+ const result=await res.clone().json();
+ if(result.ok===true){try{await env.CUSTOMER_DB.prepare("UPDATE customer_visits SET cancelled=1 WHERE visit_id=?").bind(String(d.id)).run()}catch{return photoResponse({...result,customerSync:false})}}
+ }
+ return res;
+};
