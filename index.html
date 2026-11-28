@@ -121,7 +121,7 @@ function renderOptionalGuestNames(){
  root.dataset.table=tableNumber; optionalGuestNames.length=partySize;
  root.dataset.count=String(partySize);root.replaceChildren();
  const heading=document.createElement('p');heading.textContent='お名前（任意・ニックネーム可）';root.append(heading);
- const hint=document.createElement('p');hint.className='muted';hint.textContent='名前は任意です。店舗での来店確認に使用します。';root.append(hint);
+ const hint=document.createElement('p');hint.className='muted';hint.textContent='名前は任意です。店舗の顧客管理・来店履歴の確認に使用し、管理者が閲覧します。入力せずに受付できます。';root.append(hint);
  for(let i=0;i<partySize;i++){const label=document.createElement('label');label.textContent=(i+1)+'人目';const input=document.createElement('input');input.type='text';input.maxLength=40;input.autocomplete='off';input.placeholder='ニックネーム';input.disabled=!guestNamesEnabled;input.value=optionalGuestNames[i]||'';input.addEventListener('input',()=>{optionalGuestNames[i]=input.value});label.append(input);root.append(label);}
 }
 function renderGuests(){renderOptionalGuestNames();const el=document.getElementById('guestTabs');if(!el)return;const no=document.getElementById('noPhotoChoice');if(no){const chosen=noPhotoGuests.has(guestIndex)&&!selected.length;no.textContent=chosen?'✓ 写真指名なし（選択中）':'写真指名なし';no.style.background=chosen?'#b99545':'#514b43'}el.innerHTML=guestSelections.map((ids,i)=>'<button style="background:'+(i===guestIndex?'#b99545':'#333')+';color:'+(i===guestIndex?'#120e05':'white')+'" onclick="chooseGuest('+i+')">'+(i+1)+'人目（'+(ids.length?ids.length+'名':noPhotoGuests.has(i)?'指名なし':'未選択')+'）</button>').join('')}
@@ -157,7 +157,7 @@ async function confirmPhotoNomination(){
  const groups=guestSelections.map(ids=>[...ids]),ids=[...new Set(groups.flat())];
  if(groups.some((ids,i)=>ids.length===0&&!noPhotoGuests.has(i))||ids.length>3){closePhotoConfirm();return alert('指名内容が変更されています。もう一度確認してください。')}
  button.disabled=true;sending=true;out.textContent='送信中…';
- try{await callApi('/photo/submit',{ids,partySize,guestSelections:groups,table:tableNumber,revision:sharedRevision,...(guestNamesEnabled?{guestNames:Array.from({length:partySize},(_,i)=>optionalGuestNames[i]||'')}: {})});optionalGuestNames=[];document.getElementById('optionalGuestNames')?.replaceChildren();if(document.getElementById('optionalGuestNames'))delete document.getElementById('optionalGuestNames').dataset.count;closePhotoConfirm();noPhotoGuests.clear();started=false;show('customer');out.textContent='✓ '+tableNumber+'の写真指名を送信しました';showKissSuccess('写真指名を受け付けました')}
+ try{const receipt=await callApi('/photo/submit',{ids,partySize,guestSelections:groups,table:tableNumber,revision:sharedRevision,...(guestNamesEnabled?{guestNames:Array.from({length:partySize},(_,i)=>optionalGuestNames[i]||'')}: {})});optionalGuestNames=[];document.getElementById('optionalGuestNames')?.replaceChildren();if(document.getElementById('optionalGuestNames'))delete document.getElementById('optionalGuestNames').dataset.count;closePhotoConfirm();noPhotoGuests.clear();started=false;show('customer');out.textContent='✓ '+tableNumber+'の写真指名を送信しました';showKissSuccess(receipt.customerSaved===false?'写真指名は受付済みです。お名前の保存ができなかったため、スタッフにお声がけください。再送信は不要です。':'写真指名を受け付けました')}
  catch(e){out.textContent='送信失敗：'+e.message;document.getElementById('photoFinalError').textContent='送信失敗：'+e.message;button.disabled=false}
  finally{sending=false}
 }
