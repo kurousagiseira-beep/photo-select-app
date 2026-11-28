@@ -21,7 +21,7 @@ clubkiss_line_worker_default.fetch = async function(req, env, ctx) {
   const result = await res.clone().json();
   if (!result.ok || !result.id) return res;
   try {
-    const now = Date.now(), day = photoBusinessDay(now), statements = [];
+    const now = Date.now(), day = new Date(now+9*3600000-18*3600000).toISOString().slice(0,10), statements = [];
     for (let i=0;i<Math.min(names.length,Number(data.partySize)||1);i++) {
       if (!names[i]) continue;
       const id = crypto.randomUUID();
