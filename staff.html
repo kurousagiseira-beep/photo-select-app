@@ -382,7 +382,7 @@ function renameManagedSeat(old){const v=document.getElementById('renameSeat_'+ol
 function removeManagedSeat(t){if(managedTables.length===1)return alert('最低1席は残してください');if(confirm(t+'を削除しますか？過去の履歴は残ります。'))saveSeatConfig(managedTables.filter(x=>x!==t))}
 async function resetSeatPhotoSelection(t){const out=document.getElementById('seatResult'),pin=seatPin();if(!/^\d{4}$/.test(pin)){out.textContent='スタッフPINを入力してください';return}if(!confirm(t+'の写真指名選択を全て解除しますか？\nこの卓の全端末の選択が消えます。受付済みの指名履歴は消えません。'))return;try{await callApi('/photo/shared-reset',{pin,table:t});out.textContent='✓ '+t+'の写真指名選択をリセットしました。新しいお客様は選択なしから始まります'}catch(e){out.textContent='リセット失敗：'+e.message}}
 async function saveSeatDetails(t){const out=document.getElementById('seatResult'),pin=seatPin();if(!/^\d{4}$/.test(pin)){out.textContent='スタッフPINを入力してください';return}const occupied=document.getElementById('seatOccupied_'+t).value==='true',partySize=Number(document.getElementById('seatParty_'+t).value),castNames=document.getElementById('seatCasts_'+t).value,note=document.getElementById('seatNote_'+t).value;try{await callApi('/photo/table-details-update',{pin,table:t,occupied,partySize,castNames,note});await loadSeatManager();await refreshTablePresence();out.textContent='✓ '+t+'の席情報を保存しました'}catch(e){out.textContent='保存失敗：'+e.message}}
-let tablePresence={},tablePresenceKnown=false;async function refreshTablePresence(){try{const r=await fetch(API+'/photo/table-presence',{cache:'no-store'});if(!r.ok)throw Error('通信エラー');const data=await r.json();if(!data.tables||typeof data.tables!=='object')throw Error('席情報なし');tablePresence=data.tables;tablePresenceKnown=true;managedTables=Object.keys(tablePresence).length?Object.keys(tablePresence):managedTables;if(specialTable&&!tablePresence[specialTable]){specialTable='';specialCastId='';specialKind=''}renderSpecialCasts();document.getElementById('tablePresenceNote').textContent='明るい席：新規受付済み／暗い席：受付なし・退店済み（選択不可）'}catch(e){tablePresenceKnown=false;specialTable='';specialCastId='';specialKind='';specialCorrectionId='';renderSpecialCasts();document.getElementById('tablePresenceNote').innerHTML='新規受付状況を取得できません。誤通知防止のため選択を停止しています。 <button type="button" onclick="refreshTablePresence()">再取得</button>'}}let specialTable='',specialCastId='',specialKind='',specialCorrectionId='';
+let tablePresence={},tablePresenceKnown=false;async function refreshTablePresence(){try{const r=await fetch(API+'/photo/table-presence',{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const data=await r.json();if(!data.tables||typeof data.tables!=='object'||Array.isArray(data.tables))throw Error('席情報の形式が不正です');tablePresence=data.tables;tablePresenceKnown=true;managedTables=Object.keys(tablePresence).length?Object.keys(tablePresence):managedTables;if(specialTable&&!tablePresence[specialTable]){specialTable='';specialCastId='';specialKind=''}renderSpecialCasts();document.getElementById('tablePresenceNote').textContent='明るい席：新規受付済み／暗い席：受付なし・退店済み（選択不可）'}catch(e){tablePresenceKnown=false;specialTable='';specialCastId='';specialKind='';specialCorrectionId='';renderSpecialCasts();document.getElementById('tablePresenceNote').innerHTML='新規受付状況を取得できません。誤通知防止のため選択を停止しています。 <button type="button" onclick="refreshTablePresence()">再取得</button>';const detail=document.createElement('small');detail.textContent='（'+e.message+'）';document.getElementById('tablePresenceNote').appendChild(detail)}}let specialTable='',specialCastId='',specialKind='',specialCorrectionId='';
 function specialTableLabel(t){return t.startsWith('VIP')?t:t+'卓'}
 function renderSpecialCasts(){
  const el=document.getElementById('specialTableButtons');if(!el)return;
@@ -400,7 +400,7 @@ function chooseSpecialTable(table){
 async function closeSpecialTable(){
  if(!specialTable||!tablePresence[specialTable])return;
  if(!confirm(specialTableLabel(specialTable)+'のお客様が退店しましたか？\nこの席の送り・飲み直しを無効にします。'))return;
- const pin=document.getElementById('specialPin').value.trim()||prompt('スタッフPIN（4桁）を入力してください');
+ const pin=document.getElementById('specialPin').value.trim()||staffPinCache||inAppNotifyPin||prompt('スタッフPIN（4桁）を入力してください');
  if(!pin)return;
  try{await callApi('/photo/table-close',{table:specialTable,pin});specialTable='';specialCastId='';specialKind='';document.getElementById('specialResult').textContent='退店処理を完了しました';await refreshTablePresence()}
  catch(e){alert('退店処理に失敗しました：'+e.message)}
@@ -426,17 +426,18 @@ function renderSpecialActions(){
  document.getElementById('specialChoiceSummary').textContent=specialKind&&cast?'送信内容：'+specialTableLabel(specialTable)+'／'+cast.name+'／'+specialKind:'送り指名か飲み直しを選んでください';
  document.getElementById('specialSend').disabled=!specialKind;document.getElementById('specialSend').textContent=specialCorrectionId?'🔄 変更内容をLINEに通知する':'🔔 LINEに通知する';
 }
+let specialSending=false;
 async function sendSpecialNotify(){
- const pin=document.getElementById('specialPin').value.trim(),out=document.getElementById('specialResult'),button=document.getElementById('specialSend');
+ const pin=document.getElementById('specialPin').value.trim()||staffPinCache||inAppNotifyPin,out=document.getElementById('specialResult'),button=document.getElementById('specialSend');
  const cast=(remoteLoaded?remoteCasts:db.casts).find(c=>String(c.id)===specialCastId);
  if(!tablePresenceKnown||!tablePresence[specialTable])return alert('新規受付状況を確認できません。再取得してください');
  if(!specialTable||!cast||!specialKind)return alert('席・キャスト・通知内容を選択してください');
  if(!/^\d{4}$/.test(pin))return alert('スタッフPINを4桁入力してください');
  if(!confirm((specialCorrectionId?'【変更通知】':'')+specialTableLabel(specialTable)+'・'+cast.name+'の「'+specialKind+'」をLINEグループに通知しますか？'))return;
- button.disabled=true;out.textContent='LINEに通知中…';
+ if(specialSending)return;specialSending=true;button.disabled=true;out.textContent='LINEに通知中…';
  try{const result=await callApi('/photo/special-notify',{kind:specialKind,table:specialTable,castId:specialCastId,pin,correctionId:specialCorrectionId});out.textContent='✓ '+specialTableLabel(result.table)+'・'+result.castName+'の'+result.kind+(result.corrected?'への変更':'')+'をLINEに通知しました';specialKind='';specialCorrectionId='';renderSpecialActions();loadSpecialHistory()}
  catch(e){out.textContent='通知できませんでした：'+e.message}
- finally{if(specialKind)button.disabled=false}
+ finally{specialSending=false;renderSpecialActions()}
 }
 let specialHistory=[],specialHistoryKnown=false;
 async function loadSpecialHistory(){
@@ -491,7 +492,7 @@ async function saveAttendance(){
  }catch(e){out.textContent='確定失敗：'+e.message+'。スタッフPINを確認してください。'}
  finally{button.disabled=false}
 }
-async function refreshRequests(){const pin=staffPinCache||getStaffPin();if(!/^\d{4}$/.test(pin)){document.getElementById('notifyResult').textContent='スタッフPINを入力すると受付が表示されます';return}try{const data=await callApi('/photo/requests',{pin});remoteRequests=data.requests;sharedMode=true;await loadAttendance();document.getElementById('notifyResult').textContent='最新の受付を表示しています';render();renderSchedule();renderFloorBoard()}catch(e){document.getElementById('notifyResult').textContent=e.message}}
+async function refreshRequests(){const pin=staffPinCache||getStaffPin();if(!/^\d{4}$/.test(pin)){document.getElementById('notifyResult').textContent='スタッフPINを入力すると受付が表示されます';return}try{const data=await callApi('/photo/requests',{pin});if(!Array.isArray(data.requests))throw Error('受付情報の形式が不正です');remoteRequests=data.requests;sharedMode=true;await loadAttendance();document.getElementById('notifyResult').textContent='最新の受付を表示しています';render();renderSchedule();renderFloorBoard()}catch(e){document.getElementById('notifyResult').textContent=e.message}}
 function openRequestEdit(id){
  const r=remoteRequests.find(x=>x.id===id),area=document.getElementById('requestEditor');if(!r)return;
  const casts=remoteLoaded?remoteCasts:db.casts;
