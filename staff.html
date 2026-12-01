@@ -448,8 +448,9 @@ function renderSpecialCastButtons(){
  step.classList.toggle('hide',!specialTable);
  if(!specialTable){document.getElementById('specialActionStep').classList.add('hide');return}
  document.getElementById('specialChosenTable').textContent='② '+specialTableLabel(specialTable)+'：キャストを選択';
- const casts=(remoteLoaded?remoteCasts:db.casts).filter(c=>c.active!==false&&attendance[String(c.id)]!==false);
- el.innerHTML=casts.map(c=>'<button type="button" class="'+(String(c.id)===specialCastId?'chosen':'')+'" data-cast="'+esc(c.id)+'">'+esc(c.name)+'</button>').join('')||'<p class="muted">選択できるキャストがいません</p>';
+ const casts=(remoteLoaded?remoteCasts:db.casts).filter(c=>c.active!==false);
+ el.style.gridTemplateColumns='1fr';
+ el.innerHTML=casts.map(c=>'<button type="button" class="'+(String(c.id)===specialCastId?'chosen':'')+'" data-cast="'+esc(c.id)+'">'+esc(c.name)+(attendance[String(c.id)]===false?' <small style="color:#aaa;margin-left:8px">休み</small>':'')+'</button>').join('')||'<p class="muted">選択できるキャストがいません</p>';
  el.querySelectorAll('button[data-cast]').forEach(btn=>btn.addEventListener('click',()=>chooseSpecialCast(btn.dataset.cast)));
  const chosen=casts.find(c=>String(c.id)===specialCastId);
  const action=document.getElementById('specialActionStep');
