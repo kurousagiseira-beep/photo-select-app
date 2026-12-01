@@ -78,7 +78,7 @@ async function submitNomination(){
  finally{sending=false}
 }
 let confirming=false;
-async function callApi(path,body){const res=await fetch(API+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const data=await res.json();if(!res.ok)throw Error(data.error||'通信エラー');return data}
+async function callApi(path,body){const res=await fetch(API+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});let data;try{data=await res.json()}catch(e){throw Error('サーバー応答エラー（HTTP '+res.status+'）')}if(!res.ok)throw Error(data.error||'通信エラー（HTTP '+res.status+'）');return data}
 async function loadCasts(){try{const res=await fetch(API+'/photo/casts',{cache:'no-store'});if(!res.ok)throw Error('通信エラー');const data=await res.json();remoteCasts=Array.isArray(data.casts)?data.casts:[];remoteLoaded=true;attendance=data.attendance||{};attendanceDate=data.date||'';guestSelections=guestSelections.map(ids=>ids.filter(id=>attendance[String(id)]!==false));selected=guestSelections[guestIndex];sharedMode=true;renderAttendance();renderSpecialCasts();render();if(!remoteCasts.length&&db.casts.length)document.getElementById('sent').textContent='公開キャストが0名です。管理者画面から登録してください。'}catch(e){document.getElementById('sent').textContent='店舗との接続に失敗しました。再読み込みしてください：'+e.message}}
 function collectCastEdits(){return (remoteLoaded?remoteCasts:db.casts).map(c=>{const id=CSS.escape(String(c.id));const nameEl=document.querySelector('[data-cast-name="'+id+'"]'),bioEl=document.querySelector('[data-cast-bio="'+id+'"]'),roleEl=document.querySelector('[data-cast-role="'+id+'"]'),noEl=document.querySelector('[data-cast-no="'+id+'"]');const name=(nameEl?nameEl.value:c.name).trim();if(!name)throw Error('名前が空欄のキャストがいます');return {...c,name,bio:bioEl?bioEl.value:c.bio,role:roleEl?.value==='officer'?'officer':'general',noOverride:noEl?(noEl.value===''?null:Number(noEl.value)):c.noOverride}})}
 async function saveAndPublishAllCasts(){const out=document.getElementById('publishResult'),pin=document.getElementById('publishPin').value.trim();if(!/^\d{4}$/.test(pin)){out.textContent='スタッフPINを4桁入力してください';return}let casts;try{casts=collectCastEdits()}catch(e){out.textContent=e.message;return}if(!casts.length){out.textContent='キャストが登録されていません';return}if(!confirm(casts.length+'名を一括保存して公開しますか？'))return;out.textContent='一括保存・公開中…';try{const data=await callApi('/photo/publish',{pin,casts:casts.map(c=>({...c,photos:c.photos?.length?c.photos:(c.photo?[c.photo]:[])}))});remoteCasts=casts;remoteLoaded=true;out.textContent='✓ '+data.count+'名を保存・公開しました';await loadCasts();out.textContent='✓ '+data.count+'名を保存・公開しました（お客様画面に反映済み）'}catch(e){out.textContent='保存・公開に失敗しました：'+e.message}}
@@ -424,7 +424,7 @@ function renderSpecialActions(){
  document.querySelectorAll('#specialActionStep .special-action-grid button').forEach((b,i)=>b.classList.toggle('chosen',specialKind===(i===0?'送り指名':'飲み直し')));
  const cast=(remoteLoaded?remoteCasts:db.casts).find(c=>String(c.id)===specialCastId);
  document.getElementById('specialChoiceSummary').textContent=specialKind&&cast?'送信内容：'+specialTableLabel(specialTable)+'／'+cast.name+'／'+specialKind:'送り指名か飲み直しを選んでください';
- document.getElementById('specialSend').disabled=!specialKind;document.getElementById('specialSend').textContent=specialCorrectionId?'🔄 変更内容をLINEに通知する':'🔔 LINEに通知する';
+ document.getElementById('specialSend').disabled=!specialKind||specialSending;document.getElementById('specialSend').textContent=specialCorrectionId?'🔄 変更内容をLINEに通知する':'🔔 LINEに通知する';
 }
 let specialSending=false;
 async function sendSpecialNotify(){
@@ -492,7 +492,7 @@ async function saveAttendance(){
  }catch(e){out.textContent='確定失敗：'+e.message+'。スタッフPINを確認してください。'}
  finally{button.disabled=false}
 }
-async function refreshRequests(){const pin=staffPinCache||getStaffPin();if(!/^\d{4}$/.test(pin)){document.getElementById('notifyResult').textContent='スタッフPINを入力すると受付が表示されます';return}try{const data=await callApi('/photo/requests',{pin});if(!Array.isArray(data.requests))throw Error('受付情報の形式が不正です');remoteRequests=data.requests;sharedMode=true;await loadAttendance();document.getElementById('notifyResult').textContent='最新の受付を表示しています';render();renderSchedule();renderFloorBoard()}catch(e){document.getElementById('notifyResult').textContent=e.message}}
+let refreshingRequests=false;async function refreshRequests(){if(refreshingRequests)return;const pin=staffPinCache||getStaffPin();if(!/^\d{4}$/.test(pin)){document.getElementById('notifyResult').textContent='スタッフPINを入力すると受付が表示されます';return}refreshingRequests=true;try{const data=await callApi('/photo/requests',{pin});if(!Array.isArray(data.requests))throw Error('受付情報の形式が不正です');remoteRequests=data.requests;sharedMode=true;await loadAttendance();document.getElementById('notifyResult').textContent='最新の受付を表示しています';render();renderSchedule();renderFloorBoard()}catch(e){document.getElementById('notifyResult').textContent=e.message}finally{refreshingRequests=false}}
 function openRequestEdit(id){
  const r=remoteRequests.find(x=>x.id===id),area=document.getElementById('requestEditor');if(!r)return;
  const casts=remoteLoaded?remoteCasts:db.casts;
@@ -503,7 +503,7 @@ async function saveRequestEdit(id){
  const pin=staffPinCache||getStaffPin();if(!pin)return;
  const area=document.getElementById('requestEditor'),out=document.getElementById('editResult');
  const table=document.getElementById('editTable').value,partySize=Number(document.getElementById('editParty').value),ids=[...area.querySelectorAll('.edit-cast input:checked')].map(x=>x.value);
- if(!managedTables.includes(table)||!Number.isInteger(partySize)||partySize<1||partySize>20||ids.length<1||ids.length>3){out.textContent='卓番号・人数・指名1〜3名を確認してください';return}
+ if(!managedTables.includes(table)||!Number.isInteger(partySize)||partySize<1||partySize>20||ids.length>3){out.textContent='卓番号・人数・指名0〜3名を確認してください';return}
  if(!confirm('受付内容を修正してタイムテーブルを再作成します。LINEへ再通知しません。よろしいですか？'))return;
  try{await callApi('/photo/edit',{pin,id,table,partySize,ids});staffPinCache=pin;out.textContent='✓ 修正を保存しました';await refreshRequests()}catch(e){out.textContent='修正失敗：'+e.message}
 }
