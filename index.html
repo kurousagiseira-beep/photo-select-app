@@ -34,10 +34,11 @@ async function submitNamedEntry(){
  }catch(e){document.getElementById('namedFinalError').textContent='送信できませんでした：'+e.message;button.disabled=false;button.textContent='同意して注文を確定する'}
 }
 function choosePartyCount(n){if(sending)return;if(n===7){const entered=prompt('7名以上の場合、実際の人数を入力してください（7〜20名）',String(welcomeCount>=7?welcomeCount:7));if(entered===null)return;n=Number(entered)}if(!Number.isInteger(n)||n<1||n>20)return alert('人数は1〜20名で入力してください');welcomeCount=n;document.querySelectorAll('#partyButtons .party-choice').forEach(b=>b.classList.toggle('chosen',Number(b.dataset.count)===(n>=7?7:n)));document.getElementById('partyChoiceLabel').textContent=n+'名を選択中';document.getElementById('beginPhotoSelect').disabled=false}
-async function startCustomer(){noPhotoGuests.clear();
+let startingCustomer=false;
+async function startCustomer(){if(startingCustomer||sending)return;
  const input=document.getElementById('customerTable'),t=input.value;
  if(!allowedTables.includes(t))return alert('お席を選択してください');
- tableNumber=t;
+ tableNumber=t;startingCustomer=true;noPhotoGuests.clear();
  try{
   const check=await fetch(API+'/photo/shared?table='+encodeURIComponent(t),{cache:'no-store'}),data=await check.json();
   if(!check.ok)throw Error(data.error||'共有状況を確認できません');
@@ -73,7 +74,7 @@ async function startCustomer(){noPhotoGuests.clear();
   guestIndex=joinExisting?Math.min(1,state.partySize-1):0;selected=[];guestSelections=Array.from({length:state.partySize},()=>[]);
   applySharedState(state);started=true;show('customer');
   document.getElementById('sharedStatus').textContent=joinExisting?'✓ '+t+' の指名を同卓のスマホと同期中':'✓ '+t+' の写真指名を未選択から開始しました（'+state.partySize+'名）';
- }catch(e){alert('受付を開始できません：'+e.message)}
+ }catch(e){alert('受付を開始できません：'+e.message)}finally{startingCustomer=false}
 }
 function applySharedState(state){
  if(!state||state.table!==tableNumber)return;
@@ -86,7 +87,7 @@ async function syncSharedState(){
  sharedPollBusy=true;
  try{
   const response=await fetch(API+'/photo/shared?table='+encodeURIComponent(tableNumber),{cache:'no-store'}),data=await response.json();
-  if(data.completed){started=false;show('customer');document.getElementById('sharedWelcome').textContent='✓ この卓の写真指名は受付済みです';return}
+  if(data.completed){started=false;closePhotoConfirm();show('customer');document.getElementById('sharedWelcome').textContent='✓ この卓の写真指名は受付済みです';return}
   if(response.ok&&data.state&&data.state.revision!==sharedRevision){applySharedState(data.state);document.getElementById('sharedStatus').textContent='✓ ほかのスマホの選択を反映しました'}
  }catch(e){document.getElementById('sharedStatus').textContent='通信が不安定です。再接続しています'}
  finally{sharedPollBusy=false}
@@ -133,7 +134,7 @@ async function toggle(id){
  await updateSharedSelection(guestIndex,next);
 }
 async function submitNomination(){
- if(sending)return;await syncSharedState();
+ if(sending||!started)return;await syncSharedState();if(!started)return;
  const groups=guestSelections.map(ids=>[...ids]);
  if(groups.some((ids,i)=>ids.length===0&&!noPhotoGuests.has(i)))return alert('全員分の写真指名、または写真指名なしを選択してください。');
  if(new Set(groups.flat()).size>3)return alert('同じ卓で指名できるキャストは最大3名です');
@@ -152,7 +153,7 @@ function showPhotoConfirm(groups,ids){
  overlay.querySelector('#photoFinalAgreement').addEventListener('change',e=>{overlay.querySelector('#photoFinalSend').disabled=!e.target.checked});
 }
 async function confirmPhotoNomination(){
- if(sending||!document.getElementById('photoFinalAgreement')?.checked)return;
+ if(sending||!started||!document.getElementById('photoFinalAgreement')?.checked)return;
  const button=document.getElementById('photoFinalSend'),out=document.getElementById('sent');
  const groups=guestSelections.map(ids=>[...ids]),ids=[...new Set(groups.flat())];
  if(groups.some((ids,i)=>ids.length===0&&!noPhotoGuests.has(i))||ids.length>3){closePhotoConfirm();return alert('指名内容が変更されています。もう一度確認してください。')}
@@ -162,7 +163,7 @@ async function confirmPhotoNomination(){
  finally{sending=false}
 }
 let confirming=false;
-async function callApi(path,body){const res=await fetch(API+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const data=await res.json();if(!res.ok)throw Error(data.error||'通信エラー');return data}
+async function callApi(path,body){const res=await fetch(API+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});let data;try{data=await res.json()}catch(e){throw Error('サーバー応答エラー（HTTP '+res.status+'）')}if(!res.ok)throw Error(data.error||'通信エラー（HTTP '+res.status+'）');return data}
 async function loadTableConfig(){try{const r=await fetch(API+'/photo/table-config',{cache:'no-store'});if(!r.ok)throw Error('通信エラー');const data=await r.json();if(Array.isArray(data.tables)&&data.tables.length)allowedTables=data.tables;if(tableNumber&&!allowedTables.includes(tableNumber)){tableNumber='';document.getElementById('customerTable').value='';document.getElementById('tableHint').textContent='この席のQRコードは現在無効です。スタッフにお声がけください。';alert('この席のQRコードは現在無効です。スタッフに確認してください。')}}catch(e){console.warn('席設定の読み込み失敗',e)}}
 async function loadCasts(){try{const res=await fetch(API+'/photo/casts',{cache:'no-store'});if(!res.ok)throw Error('通信エラー');const data=await res.json();remoteCasts=Array.isArray(data.casts)?data.casts:[];remoteLoaded=true;attendance=data.attendance||{};attendanceDate=data.date||'';guestSelections=guestSelections.map(ids=>ids.filter(id=>attendance[String(id)]!==false));selected=guestSelections[guestIndex];sharedMode=true;renderAttendance();render();renderNamedCasts();if(!remoteCasts.length&&db.casts.length)document.getElementById('sent').textContent='公開キャストが0名です。管理者画面から登録してください。'}catch(e){document.getElementById('sent').textContent='店舗との接続に失敗しました。再読み込みしてください：'+e.message}}
 async function publishCasts(){const pin=document.getElementById('publishPin').value.trim(),out=document.getElementById('publishResult');if(!/^\d{4}$/.test(pin))return alert('スタッフPINを入力してください');const current=remoteLoaded?remoteCasts:db.casts;if(!current.length){out.textContent='登録キャストがありません';return}if(!confirm('登録キャスト'+current.length+'名をお客様全員に公開しますか？'))return;out.textContent='公開中…';try{const casts=current.map(c=>({...c,photos:c.photos?.length?c.photos:(c.photo?[c.photo]:[])}));const data=await callApi('/photo/publish',{pin,casts});out.textContent=data.count+'名を公開しました';loadCasts()}catch(e){out.textContent='公開できません：'+e.message}}
@@ -182,8 +183,8 @@ async function loadStats(){
  }catch(e){out.textContent='集計できません：'+e.message}
 }
 function makeTableQR(){
- const n=Number(document.getElementById('qrTable').value),out=document.getElementById('tableQrOutput');
- if(!Number.isInteger(n)||n<1||n>999){out.textContent='卓番号は1〜999で入力してください';return}
+ const n=String(document.getElementById('qrTable').value).trim(),out=document.getElementById('tableQrOutput');
+ if(!allowedTables.includes(n)){out.textContent='有効な卓番号を入力してください';return}
  const url=new URL('./',location.href);url.search='?table='+n;
  const qr='https://api.qrserver.com/v1/create-qr-code/?size=240x240&data='+encodeURIComponent(url.href);
  out.innerHTML='<p>'+n+'卓専用</p><img width="240" height="240" alt="卓番号付きQR" src="'+qr+'"><p><a target="_blank" rel="noopener" href="'+url.href+'">お客様用リンクを開く</a></p><p class="muted">画像を長押しして保存できます。QR画像生成には外部サービスを利用します。</p>';
@@ -213,7 +214,7 @@ function renderAttendance(){
  const casts=remoteLoaded?remoteCasts:db.casts;
  el.innerHTML=casts.map(c=>'<div class="row" style="justify-content:space-between;border-bottom:1px solid #493b23;padding:8px 0"><b>'+esc(c.name)+'</b><select data-id="'+esc(c.id)+'" aria-label="'+esc(c.name)+'の出勤状況" style="width:145px;max-width:48%;min-height:48px;font-size:17px;padding:9px;background:#242017;color:#f5e8c9;border:2px solid #b99545;border-radius:10px" onchange="setAttendance(this.dataset.id,this.value===\'true\')"><option value="true"'+(attendance[String(c.id)]!==false?' selected':'')+'>出勤</option><option value="false"'+(attendance[String(c.id)]===false?' selected':'')+'>休み</option></select></div>').join('')||'<p>登録キャストがありません。</p>';
 }
-let staffPinCache='';
+let staffPinCache='';let refreshingRequests=false;
 function getStaffPin(){
  if(staffPinCache)return staffPinCache;
  const pin=prompt('スタッフPIN（4桁）を入力してください');
@@ -241,25 +242,25 @@ async function saveAttendance(){
  }catch(e){out.textContent='確定失敗：'+e.message+'。スタッフPINを確認してください。'}
  finally{button.disabled=false}
 }
-async function refreshRequests(){const pin=staffPinCache||getStaffPin();if(!/^\d{4}$/.test(pin)){document.getElementById('notifyResult').textContent='スタッフPINを入力すると受付が表示されます';return}try{const data=await callApi('/photo/requests',{pin});remoteRequests=data.requests;sharedMode=true;await loadAttendance();document.getElementById('notifyResult').textContent='最新の受付を表示しています';render();renderSchedule();renderFloorBoard()}catch(e){document.getElementById('notifyResult').textContent=e.message}}
+async function refreshRequests(){if(refreshingRequests)return;const pin=staffPinCache||getStaffPin();if(!/^\d{4}$/.test(pin)){document.getElementById('notifyResult').textContent='スタッフPINを入力すると受付が表示されます';return}refreshingRequests=true;try{const data=await callApi('/photo/requests',{pin});remoteRequests=data.requests;sharedMode=true;await loadAttendance();document.getElementById('notifyResult').textContent='最新の受付を表示しています';render();renderSchedule();renderFloorBoard()}catch(e){document.getElementById('notifyResult').textContent=e.message}finally{refreshingRequests=false}}
 function openRequestEdit(id){
  const r=remoteRequests.find(x=>x.id===id),area=document.getElementById('requestEditor');if(!r)return;
  const casts=remoteLoaded?remoteCasts:db.casts;
- area.innerHTML='<div class="panel"><h3>受付内容を修正</h3><p class="muted">修正するとタイムテーブルを再作成します。LINEへの再通知はありません。</p><label>卓番号<input id="editTable" type="number" min="1" max="999" value="'+esc(r.table||'')+'"></label><label>お客様人数<input id="editParty" type="number" min="1" max="20" value="'+(r.partySize||1)+'"></label><p>指名キャスト（最大3名）</p>'+casts.filter(c=>c.active!==false).map(c=>'<label class="edit-cast"><input type="checkbox" value="'+esc(c.id)+'" '+((r.ids||[]).map(String).includes(String(c.id))?'checked':'')+'> '+esc(c.name)+'</label>').join('')+'<button data-id="'+esc(id)+'" onclick="saveRequestEdit(this.dataset.id)">✓ 修正を保存</button><button class="danger" onclick="document.getElementById(\'requestEditor\').innerHTML=\'\'">閉じる</button><p id="editResult"></p></div>';
+ area.innerHTML='<div class="panel"><h3>受付内容を修正</h3><p class="muted">修正するとタイムテーブルを再作成します。LINEへの再通知はありません。</p><label>卓番号<input id="editTable" type="text" value="'+esc(r.table||'')+'"></label><label>お客様人数<input id="editParty" type="number" min="1" max="20" value="'+(r.partySize||1)+'"></label><p>指名キャスト（最大3名）</p>'+casts.filter(c=>c.active!==false).map(c=>'<label class="edit-cast"><input type="checkbox" value="'+esc(c.id)+'" '+((r.ids||[]).map(String).includes(String(c.id))?'checked':'')+'> '+esc(c.name)+'</label>').join('')+'<button data-id="'+esc(id)+'" onclick="saveRequestEdit(this.dataset.id)">✓ 修正を保存</button><button class="danger" onclick="document.getElementById(\'requestEditor\').innerHTML=\'\'">閉じる</button><p id="editResult"></p></div>';
  area.scrollIntoView({behavior:'smooth',block:'start'});
 }
 async function saveRequestEdit(id){
  const pin=staffPinCache||getStaffPin();if(!pin)return;
  const area=document.getElementById('requestEditor'),out=document.getElementById('editResult');
  const table=document.getElementById('editTable').value,partySize=Number(document.getElementById('editParty').value),ids=[...area.querySelectorAll('.edit-cast input:checked')].map(x=>x.value);
- if(!/^[1-9][0-9]{0,2}$/.test(table)||!Number.isInteger(partySize)||partySize<1||partySize>20||ids.length<1||ids.length>3){out.textContent='卓番号・人数・指名1〜3名を確認してください';return}
+ if(!allowedTables.includes(table)||!Number.isInteger(partySize)||partySize<1||partySize>20||ids.length>3){out.textContent='卓番号・人数・指名0〜3名を確認してください';return}
  if(!confirm('受付内容を修正してタイムテーブルを再作成します。LINEへ再通知しません。よろしいですか？'))return;
  try{await callApi('/photo/edit',{pin,id,table,partySize,ids});staffPinCache=pin;out.textContent='✓ 修正を保存しました';await refreshRequests()}catch(e){out.textContent='修正失敗：'+e.message}
 }
 async function changeStatus(id,status){const pin=getStaffPin();if(!/^\d{4}$/.test(pin))return alert('スタッフPINを入力してください');if(confirming)return;const item=remoteRequests.find(r=>String(r.id)===String(id));if(!item)return alert('受付を更新してください');if(!confirm((item.names||[]).join('・')+' の指名を'+(status==='done'?'確定':'取消')+'しますか？'))return;confirming=true;try{await callApi('/photo/status',{pin,id,status});await refreshRequests()}catch(e){alert(e.message)}finally{confirming=false}}
 async function login(){if(document.getElementById('pin').value!=='5678')return alert('暗証番号が違います');unlocked=true;document.getElementById('adminLogin').classList.add('hide');document.getElementById('adminContent').classList.remove('hide');await loadCasts();render()}function logout(){unlocked=false;document.getElementById('adminLogin').classList.remove('hide');document.getElementById('adminContent').classList.add('hide');document.getElementById('pin').value=''}async function compressPhoto(file){return new Promise((resolve,reject)=>{if(!file.type.startsWith('image/'))return reject(Error('画像ファイルを選んでください'));const reader=new FileReader();reader.onerror=()=>reject(Error('読み込みに失敗'));reader.onload=()=>{const img=new Image();img.onerror=()=>reject(Error('画像を開けません'));img.onload=()=>{const scale=Math.min(1,900/Math.max(img.width,img.height));const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);resolve(canvas.toDataURL('image/jpeg',0.68))};img.src=reader.result};reader.readAsDataURL(file)})}
 async function readPhotos(files){const list=[...files];if(list.length>10)throw Error('一度に選べるのは10枚までです');return Promise.all(list.map(compressPhoto))}
-async function birthdayValue(month,day){if(month===''&&day==='')return null;const m=Number(month),d=Number(day);if(!Number.isInteger(m)||!Number.isInteger(d)||m<1||m>12||d<1||d>new Date(2000,m,0).getDate())throw Error('誕生日の月・日を正しく入力してください');return {month:m,day:d}}function birthdayLabel(b){if(!b)return '';const m=Number(b.month),d=Number(b.day);return Number.isInteger(m)&&Number.isInteger(d)&&m>=1&&m<=12&&d>=1&&d<=new Date(2000,m,0).getDate()?m+'月'+d+'日':''}
+function birthdayValue(month,day){if(month===''&&day==='')return null;const m=Number(month),d=Number(day);if(!Number.isInteger(m)||!Number.isInteger(d)||m<1||m>12||d<1||d>new Date(2000,m,0).getDate())throw Error('誕生日の月・日を正しく入力してください');return {month:m,day:d}}function birthdayLabel(b){if(!b)return '';const m=Number(b.month),d=Number(b.day);return Number.isInteger(m)&&Number.isInteger(d)&&m>=1&&m<=12&&d>=1&&d<=new Date(2000,m,0).getDate()?m+'月'+d+'日':''}
 async function addCast(){const name=document.getElementById('name').value.trim();if(!name)return alert('名前を入力してください');try{const photos=await readPhotos(document.getElementById('photoInput').files);const birthday=birthdayValue(document.getElementById('birthdayMonth').value,document.getElementById('birthdayDay').value);const c={id:String(Date.now()),name,bio:document.getElementById('bio').value,birthday,photos,active:true};if(remoteLoaded){remoteCasts.push(c)}else{db.casts.push(c);save()}document.getElementById('name').value='';document.getElementById('bio').value='';document.getElementById('birthdayMonth').value='';document.getElementById('birthdayDay').value='';document.getElementById('photoInput').value='';render()}catch(e){alert(e.message)}}
 function findEditableCast(id){return (remoteLoaded?remoteCasts:db.casts).find(c=>String(c.id)===String(id))}
 function saveCastDetails(id){const c=findEditableCast(id);if(!c)return;const name=document.querySelector('[data-cast-name="'+CSS.escape(String(id))+'"]').value.trim(),bio=document.querySelector('[data-cast-bio="'+CSS.escape(String(id))+'"]').value;if(!name)return alert('名前を入力してください');let birthday;try{birthday=birthdayValue(document.querySelector('[data-birth-month="'+CSS.escape(String(id))+'"]').value,document.querySelector('[data-birth-day="'+CSS.escape(String(id))+'"]').value)}catch(e){return alert(e.message)}c.name=name;c.bio=bio;c.birthday=birthday;render();document.getElementById('publishResult').textContent='変更を反映するには「キャスト一覧をお客様へ公開」を押してください'}
