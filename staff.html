@@ -239,6 +239,7 @@ async function importSalesExcel(file){
   if(!matched.length)throw Error('照合できるキャストがいません');
   fields.forEach(f=>f.value='');
   matched.forEach((x,i)=>{fields.find(f=>f.dataset.rankId===x.id).value=String(i+1)});
+  document.getElementById('previousSalesStatus').textContent='Excelの順位を入力済み。確認して保存してください。';
   out.textContent='✓ Excelの順位を入力しました。'+(unknown.length?' 未照合：'+unknown.join('、')+'。':'')+(missing.length?' 空欄：'+missing.map(c=>c.name).join('、')+'。順位を確認・補完してください。':' 順位を確認して保存してください。');
  }catch(e){out.textContent='Excelの読み取りに失敗：'+e.message}
 }
@@ -320,12 +321,14 @@ function applyVerifiedSalesOrder(){
  document.getElementById('salesImportPreview').innerHTML='<b>画像を目視確認した順位</b><div class="sales-rank-list">'+all.map((c,i)=>'<div class="sales-rank-item"><strong>'+(i+1)+'位</strong><span>'+esc(c.name)+'</span>'+(i>=ordered.length?'<small>画像外・仮順位</small>':'')+'</div>').join('')+'</div>';
  out.textContent='画像の順位を入力しました。'+(rest.length?rest.length+'名は画像に載っていないため仮順位です。':'')+'確認して「売上順位を保存」を押してください。';
 }
-function showSalesRankFields(order=[]){
+function showSalesRankFields(order){
+ const previous=new Map([...document.querySelectorAll('#previousSalesFields input[data-rank-id]')].map(f=>[f.dataset.rankId,f.value]));
+ const preserve=order===undefined;order=order||[];
  const casts=(remoteLoaded?remoteCasts:db.casts).filter(c=>c.active!==false);
  const ids=casts.map(c=>String(c.id));
  const valid=order.map(String).filter((id,i,a)=>ids.includes(id)&&a.indexOf(id)===i);
  const complete=valid;
- document.getElementById('previousSalesFields').innerHTML='<h3>順位の確認・修正</h3><p class="muted">画像のNo列と名前を照合します。認識できない人は空欄のままにして、間違った順位を自動確定しません。No.は上位3名だけです。</p>'+casts.map(c=>'<div class="sales-rank-item"><span>'+esc(c.name)+'</span><input aria-label="'+esc(c.name)+'の順位" type="number" min="1" max="'+casts.length+'" step="1" data-rank-id="'+esc(c.id)+'" value="'+(complete.includes(String(c.id))?complete.indexOf(String(c.id))+1:'')+'"></div>').join('');
+ document.getElementById('previousSalesFields').innerHTML='<h3>順位の確認・修正</h3><p class="muted">画像のNo列と名前を照合します。認識できない人は空欄のままにして、間違った順位を自動確定しません。No.は上位3名だけです。</p>'+casts.map(c=>'<div class="sales-rank-item"><span>'+esc(c.name)+'</span><input aria-label="'+esc(c.name)+'の順位" type="number" min="1" max="'+casts.length+'" step="1" data-rank-id="'+esc(c.id)+'" value="'+(preserve&&previous.has(String(c.id))?esc(previous.get(String(c.id))):complete.includes(String(c.id))?complete.indexOf(String(c.id))+1:'')+'"></div>').join('');
 }
 async function loadPreviousSales(){
  const pin=document.getElementById('salesPin').value.trim()||staffPinCache,out=document.getElementById('previousSalesStatus');
