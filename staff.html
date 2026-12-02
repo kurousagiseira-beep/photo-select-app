@@ -609,7 +609,7 @@ if(document.body.classList.contains('staff-entry')){
  if(/^\d{4}$/.test(saved)){document.getElementById('unifiedStaffPin').value=saved;unifiedStaffLogin()}
 }
 
-let manualEditId='',manualReady=false;
+let manualEditId='',manualReady=false,manualCreateId='';
 function manualDate(){return new Date(Date.now()+4*3600000).toISOString().slice(0,10)}
 function manualStatus(t){document.getElementById('manualStatus').textContent=t}
 async function openManualVisits(){
@@ -627,7 +627,7 @@ async function loadManualVisits(){
  const pin=staffPinCache;if(!pin){manualStatus('先にスタッフ認証をしてください');return}
  try{const d=await callApi('/photo/visit-history',{pin,date:document.getElementById('manualDay').value});if(!Array.isArray(d.requests)||!Array.isArray(d.history))throw Error('未対応の応答です');d.visits=d.requests.filter(v=>v.status!=='cancel').map(v=>{const h=d.history.filter(x=>!x.correctedBy&&x.requestId===v.id);const a=h.find(x=>x.kind==='送り指名'),b=h.find(x=>x.kind==='飲み直し');return {...v,sendCastId:a?.castId,sendName:a?.castName,drinkCastId:b?.castId,drinkName:b?.castName}});manualReady=false;document.getElementById('manualSave').disabled=true;manualStatus('実績を読み込みました。保存機能は安全確認中です');const host=document.getElementById('manualVisitList');host.replaceChildren();for(const v of d.visits){const row=document.createElement('div');row.className='panel';const p=document.createElement('p');p.textContent=v.table+'卓 / '+v.partySize+'名 / '+(v.names||[]).join('・')+' / 送り：'+(v.sendName||'なし')+' / 飲み直し：'+(v.drinkName||'なし');const b=document.createElement('button');b.textContent='訂正';b.onclick=()=>editManualVisit(v);row.append(p,b);host.append(row)}if(!d.visits.length)host.textContent='登録済み実績なし'}catch(e){manualStatus('保存機能未接続または通信エラー：'+e.message)}
 }
-function resetManualVisit(){manualEditId='';document.getElementById('manualFormTitle').textContent='新規登録';document.getElementById('manualPeople').value=1;for(const id of ['manualSend','manualDrink'])document.getElementById(id).value='';document.querySelectorAll('#manualPhotoCasts input').forEach(x=>x.checked=false)}
+function resetManualVisit(){manualEditId='';manualCreateId='';document.getElementById('manualFormTitle').textContent='新規登録';document.getElementById('manualPeople').value=1;for(const id of ['manualSend','manualDrink'])document.getElementById(id).value='';document.querySelectorAll('#manualPhotoCasts input').forEach(x=>x.checked=false)}
 function editManualVisit(v){manualEditId=v.id;document.getElementById('manualFormTitle').textContent='登録済み実績の訂正';document.getElementById('manualTable').value=v.table;document.getElementById('manualPeople').value=v.partySize;document.getElementById('manualTime').value=new Date(v.time+9*3600000).toISOString().slice(11,16);document.getElementById('manualSend').value=v.sendCastId||'';document.getElementById('manualDrink').value=v.drinkCastId||'';document.querySelectorAll('#manualPhotoCasts input').forEach(x=>x.checked=(v.ids||[]).map(String).includes(x.value))}
 async function saveManualVisit(){
  if(!manualReady||!staffPinCache)return;
@@ -635,6 +635,6 @@ async function saveManualVisit(){
  if(ids.length>3||!Number.isInteger(partySize)||partySize<1||partySize>20||!val('manualTime')){manualStatus('人数・時刻・写真指名人数を確認してください');return}
  if(!confirm('営業実績を保存しますか？ LINE通知は送信しません。'))return;
  const btn=document.getElementById('manualSave');btn.disabled=true;
- try{await callApi('/photo/manual-visits',{pin:staffPinCache,action:manualEditId?'edit':'create',id:manualEditId,day:val('manualDay'),clock:val('manualTime'),table:val('manualTable'),partySize,ids,sendCastId:val('manualSend'),drinkCastId:val('manualDrink')});resetManualVisit();await loadManualVisits();manualStatus('保存しました');refreshRequests()}catch(e){manualStatus('保存失敗：'+e.message);btn.disabled=false}
+ try{const result=await callApi('/photo/visit-save',{pin:staffPinCache,id:manualEditId||(manualCreateId||(manualCreateId=crypto.randomUUID())),date:val('manualDay'),table:val('manualTable'),partySize,ids,sendCastId:val('manualSend'),drinkCastId:val('manualDrink')});if(result.ok!==true||result.lineSent!==false)throw Error('保存結果を確認できません');resetManualVisit();await loadManualVisits();manualStatus('保存しました');refreshRequests()}catch(e){manualStatus('保存失敗：'+e.message);btn.disabled=false}
 }
 </script></html>
