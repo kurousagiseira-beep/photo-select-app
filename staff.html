@@ -635,6 +635,6 @@ async function saveManualVisit(){
  if(ids.length>3||!Number.isInteger(partySize)||partySize<1||partySize>20||!val('manualTime')){manualStatus('人数・時刻・写真指名人数を確認してください');return}
  if(!confirm('営業実績を保存しますか？ LINE通知は送信しません。'))return;
  const btn=document.getElementById('manualSave');btn.disabled=true;
- try{const result=await callApi('/photo/visit-save',{pin:staffPinCache,id:manualEditId||(manualCreateId||(manualCreateId=crypto.randomUUID())),date:val('manualDay'),table:val('manualTable'),partySize,ids,sendCastId:val('manualSend'),drinkCastId:val('manualDrink')});if(result.ok!==true||result.lineSent!==false)throw Error('保存結果を確認できません');resetManualVisit();await loadManualVisits();manualStatus('保存しました');refreshRequests()}catch(e){manualStatus('保存失敗：'+e.message);btn.disabled=false}
+ try{const result=await callApi('/photo/visit-save',{pin:staffPinCache,id:manualEditId||(manualCreateId||(manualCreateId=crypto.randomUUID())),date:val('manualDay'),clock:val('manualTime'),table:val('manualTable'),partySize,ids,sendCastId:val('manualSend'),drinkCastId:val('manualDrink')});if(result.ok!==true||result.lineSent!==false)throw Error('保存結果を確認できません');resetManualVisit();await loadManualVisits();manualStatus('保存しました');refreshRequests()}catch(e){manualStatus('保存失敗：'+e.message);btn.disabled=false}
 }
 </script></html>
