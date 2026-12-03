@@ -578,7 +578,7 @@ function renderAttendance(){
 let staffPinCache='';
 function getStaffPin(){
  if(staffPinCache)return staffPinCache;
- const saved=sessionStorage.getItem('kiss_staff_pin');if(/^\d{4}$/.test(saved||'')){staffPinCache=saved;return saved}
+ // Cached PIN is restored only after unifiedStaffLogin verifies it.
  const field=document.getElementById('unifiedStaffPin');if(field){document.getElementById('unifiedStaffAuth').scrollIntoView({block:'center'});field.focus()}return '';
 }
 function setAllAttendance(value){if(document.getElementById('confirmAttendance').disabled)return;document.querySelectorAll('#attendanceList select[data-id]').forEach(el=>{el.value=String(value);el.nextElementSibling?.classList.contains('attendance-toggle')&&el.dispatchEvent(new Event('change'))});markAttendanceDirty()}
@@ -635,7 +635,7 @@ try{const staffEntry=location.pathname.endsWith('/staff.html')||new URLSearchPar
 const unifiedPinIds=["notifyPin","specialPin","specialHistoryPin","attendancePin","salesPin","seatPin","publishPin"];
 function applyUnifiedPin(pin){
  staffPinCache=pin;inAppNotifyPin=pin;
- unifiedPinIds.forEach(id=>{document.getElementById(id).value=pin});
+ unifiedPinIds.forEach(id=>{const field=document.getElementById(id);if(field)field.value=pin});
  document.getElementById('unifiedPinLabel').style.display=pin?'none':'';
  document.getElementById('unifiedLogin').style.display=pin?'none':'';
  document.getElementById('unifiedLogout').hidden=!pin;
@@ -647,10 +647,10 @@ async function unifiedStaffLogin(){
  const input=document.getElementById('unifiedStaffPin'),out=document.getElementById('unifiedStatus'),pin=input.value.trim(),btn=document.getElementById('unifiedLogin');
  if(!/^\d{4}$/.test(pin)){out.textContent='4桁のPINを入力してください';return}
  btn.disabled=true;
- try{const verified=await callApi('/photo/requests',{pin});if(!Array.isArray(verified.requests))throw Error('受付情報を確認できません');sessionStorage.setItem('kiss_staff_pin',pin);sessionStorage.setItem('kiss_staff_notify_pin',pin);applyUnifiedPin(pin);input.value='';refreshRequests();refreshInAppNotifications();loadSpecialHistory();refreshTablePresence();if(document.body.classList.contains('staff-manual-focus'))openManualVisits()}catch(e){out.textContent='認証失敗：'+e.message}finally{btn.disabled=false}
+ try{const verified=await callApi('/photo/requests',{pin});if(!Array.isArray(verified.requests))throw Error('受付情報を確認できません');sessionStorage.setItem('kiss_staff_pin',pin);sessionStorage.setItem('kiss_staff_notify_pin',pin);applyUnifiedPin(pin);input.value='';refreshRequests();refreshInAppNotifications();loadSpecialHistory();refreshTablePresence();if(document.body.classList.contains('staff-manual-focus'))openManualVisits()}catch(e){sessionStorage.removeItem('kiss_staff_pin');sessionStorage.removeItem('kiss_staff_notify_pin');applyUnifiedPin('');out.textContent='認証失敗：'+e.message}finally{btn.disabled=false}
 }
 function unifiedStaffLogout(){
- sessionStorage.removeItem('kiss_staff_pin');sessionStorage.removeItem('kiss_staff_notify_pin');applyUnifiedPin('');location.reload();
+ sessionStorage.removeItem('kiss_staff_pin');sessionStorage.removeItem('kiss_staff_notify_pin');applyUnifiedPin('');document.getElementById('unifiedStaffPin').value='';location.reload();
 }
 if(document.body.classList.contains('staff-entry')){
  applyUnifiedPin('');
