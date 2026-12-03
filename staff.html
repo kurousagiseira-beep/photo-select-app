@@ -137,19 +137,18 @@ function liveServiceControls(r){
 
 const liveOutcomeKey='kiss_visit_outcomes_v1';
 function readVisitOutcomes(){try{return JSON.parse(localStorage.getItem(liveOutcomeKey)||'{}')||{}}catch(e){return {}}}
-function saveVisitOutcome(button){
- const id=button.dataset.request,request=(remoteRequests||[]).find(r=>String(r.id)===id&&r.status!=='cancel');
- if(!request||!staffPinCache)return alert('受付を更新してください');
+async function saveVisitOutcome(button){
+ const pin=staffPinCache||getStaffPin();if(!pin)return;
  const box=button.closest('details'),send=box.querySelector('[data-outcome-send]').value,drink=box.querySelector('[data-outcome-drink]').value;
  if(!send||!drink)return alert('送り・飲み直しの結果を両方選択してください');
- const all=readVisitOutcomes(),old=all[id]||{},t=Number(request.time)||Date.parse(request.time);
- all[id]={day:liveBusinessDay(t),send,drink,returnVisit:old.returnVisit||false};
- try{localStorage.setItem(liveOutcomeKey,JSON.stringify(all));alert('この端末に結果を保存しました');renderLiveSchedule();renderLocalAnalysis()}catch(e){alert('保存できませんでした')}
+ if(!confirm('この組の共有結果を登録・上書きしますか？ LINE通知は送信しません。'))return;
+ button.disabled=true;
+ try{const d=await callApi('/photo/service-log',{pin,action:'outcome',request:button.dataset.request,send:send==='なし'?'__none__':send,drink:drink==='なし'?'__none__':drink});if(d.ok!==true)throw Error('保存結果を確認できません');alert('共有結果を保存しました');await loadSharedAnalysis()}catch(e){alert('保存失敗：'+e.message)}finally{button.disabled=false}
 }
 function visitOutcomeControls(r,names){
- const id=String(r.id),old=readVisitOutcomes()[id]||{};
+ const id=String(r.id),old={};
  const options=value=>['','なし',...new Set(names)].map(n=>'<option value="'+esc(n)+'" '+(n===value?'selected':'')+'>'+esc(n||'未確認')+'</option>').join('');
- return '<p class="muted">結果記録（LINE通知とは別・1組につき各1名の試作）</p><label>送り<select data-outcome-send>'+options(old.send)+'</select></label><label>飲み直し<select data-outcome-drink>'+options(old.drink)+'</select></label><button type="button" data-request="'+esc(id)+'" onclick="saveVisitOutcome(this)">結果を保存</button>';
+ return '<p class="muted">共有結果記録（LINE通知なし・1組につき各1名。登録済み結果は月間集計で確認）</p><label>送り<select data-outcome-send>'+options(old.send)+'</select></label><label>飲み直し<select data-outcome-drink>'+options(old.drink)+'</select></label><button type="button" data-request="'+esc(id)+'" onclick="saveVisitOutcome(this)">結果を保存</button>';
 }
 let sharedAnalysisSeq=0,sharedHistoryRows=[],sharedHistoryMonth='';
 async function loadSharedAnalysis(){
@@ -164,8 +163,10 @@ async function loadSharedAnalysis(){
  const stamp=t=>t==null?'接客中':new Date(t).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'});
  document.getElementById('sharedHistoryBoard').innerHTML=(d.historyTruncated?'<p>最新5000件のみ表示・出力</p>':'')+d.history.map(x=>'<p><b>'+esc(x.name)+'</b> ／ '+esc(x.tableNo)+'卓<br>'+esc(stamp(x.start))+' ～ '+esc(stamp(x.end))+'</p>').join('')||'記録なし';
  document.getElementById('sharedExport').disabled=!d.history.length;
+ const rate=(n,d)=>d?Math.round(n/d*1000)/10+'%':'未確定';
+ const rateText=x=>{const r=(d.rates||[]).find(v=>v.name===x.name);return r?'<br>結果確定 '+Number(r.confirmed)+'組 ／ 送り '+Number(r.sends)+'件（'+rate(r.sends,r.confirmed)+'） ／ 飲み直し '+Number(r.drinks)+'件（'+rate(r.drinks,r.confirmed)+'）':''};
  const duration=ms=>{const m=Math.floor(Math.max(0,Number(ms)||0)/60000);return Math.floor(m/60)+'時間'+m%60+'分'};
- el.innerHTML=d.stats.map(x=>'<div class="panel"><b>'+esc(x.name)+'</b><p>接客 '+Number(x.groups)+'組 ／ '+Number(x.visits)+'回<br>合計 '+duration(x.totalMs)+' ／ 平均 '+duration(x.totalMs/Math.max(1,x.visits))+'</p></div>').join('')||'<p class="muted">この月の終了済み共有記録はありません。</p>';
+ el.innerHTML=d.stats.map(x=>'<div class="panel"><b>'+esc(x.name)+'</b><p>接客 '+Number(x.groups)+'組 ／ '+Number(x.visits)+'回<br>合計 '+duration(x.totalMs)+' ／ 平均 '+duration(x.totalMs/Math.max(1,x.visits))+rateText(x)+'</p></div>').join('')||'<p class="muted">この月の終了済み共有記録はありません。</p>';
  }catch(e){if(seq===sharedAnalysisSeq)el.textContent='集計できません：'+e.message}
 }
 function exportSharedHistory(){
