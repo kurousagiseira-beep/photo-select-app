@@ -553,7 +553,7 @@ function getStaffPin(){
  const saved=sessionStorage.getItem('kiss_staff_pin');if(/^\d{4}$/.test(saved||'')){staffPinCache=saved;return saved}
  const field=document.getElementById('unifiedStaffPin');if(field){document.getElementById('unifiedStaffAuth').scrollIntoView({block:'center'});field.focus()}return '';
 }
-function setAllAttendance(value){document.querySelectorAll('#attendanceList select[data-id]').forEach(el=>{el.value=String(value);el.nextElementSibling?.classList.contains('attendance-toggle')&&el.dispatchEvent(new Event('change'))});markAttendanceDirty()}
+function setAllAttendance(value){if(document.getElementById('confirmAttendance').disabled)return;document.querySelectorAll('#attendanceList select[data-id]').forEach(el=>{el.value=String(value);el.nextElementSibling?.classList.contains('attendance-toggle')&&el.dispatchEvent(new Event('change'))});markAttendanceDirty()}
 function updateAttendanceCount(){const list=[...document.querySelectorAll('#attendanceList select[data-id]')];document.getElementById('attendanceCount').textContent='出勤 '+list.filter(x=>x.value==='true').length+'名 ／ 休み '+list.filter(x=>x.value==='false').length+'名'}
 function markAttendanceDirty(){document.getElementById('attendanceList').dataset.dirty='1';updateAttendanceCount();document.getElementById('attendanceResult').textContent='未確定の変更があります。確定ボタンを押してください。'}
 async function loadAttendance(){
@@ -567,13 +567,15 @@ async function saveAttendance(){
  const button=document.getElementById('confirmAttendance');
  const choices=[...document.querySelectorAll('#attendanceList select[data-id]')].map(el=>({id:el.dataset.id,attending:el.value==='true'}));
  if(!choices.length){out.textContent='キャスト一覧を読み込めませんでした';return}
+ if(attendanceDate!==businessDay(Date.now())){out.textContent='営業日が切り替わりました。未確定の変更を確認し、再読み込みしてから設定してください。';return}
+ const toggles=[...document.querySelectorAll('#attendanceList .attendance-toggle')];toggles.forEach(b=>b.disabled=true);
  button.disabled=true;out.textContent='出勤状況を確定中…';
  try{
   const data=await callApi('/photo/attendance',{pin,updates:choices})
   attendance=data.attendance||{};attendanceDate=data.date;staffPinCache=pin;delete document.getElementById('attendanceList').dataset.dirty;renderAttendance();render();
   out.textContent='✓ 本日の出勤状況を確定しました（'+attendanceDate+'）';
  }catch(e){out.textContent='確定失敗：'+e.message+'。スタッフPINを確認してください。'}
- finally{button.disabled=false}
+ finally{button.disabled=false;toggles.forEach(b=>b.disabled=false)}
 }
 let refreshingRequests=false;async function refreshRequests(){if(refreshingRequests)return;const pin=staffPinCache||getStaffPin();if(!/^\d{4}$/.test(pin)){document.getElementById('notifyResult').textContent='スタッフPINを入力すると受付が表示されます';return}refreshingRequests=true;try{const data=await callApi('/photo/requests',{pin});if(!Array.isArray(data.requests))throw Error('受付情報の形式が不正です');remoteRequests=data.requests;sharedMode=true;await loadAttendance();document.getElementById('notifyResult').textContent='最新の受付を表示しています';render();renderSchedule();renderFloorBoard()}catch(e){document.getElementById('notifyResult').textContent=e.message}finally{refreshingRequests=false}}
 function openRequestEdit(id){
