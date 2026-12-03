@@ -113,24 +113,25 @@ function liveSlotTime(value,base){const m=/^(\d{1,2}):(\d{2})$/.exec(String(valu
 const liveLogKey='kiss_actual_service_v1';
 function readLiveLog(){try{const x=JSON.parse(localStorage.getItem(liveLogKey)||'[]');return Array.isArray(x)?x:[]}catch(e){return []}}
 function writeLiveLog(rows){try{localStorage.setItem(liveLogKey,JSON.stringify(rows));return true}catch(e){alert('接客記録を保存できませんでした');return false}}
-function recordLiveService(button){
- const id=button.dataset.request, name=button.dataset.cast, action=button.dataset.action;
- const request=(remoteRequests||[]).find(r=>String(r.id)===id&&r.status!=='cancel');
- if(!request||!name||!staffPinCache)return alert('受付を更新してください');
- const rows=readLiveLog(), now=Date.now(), active=rows.find(x=>x.request===id&&x.name===name&&!x.end);
- if(action==='start'){
- if(active)return;
- if(rows.some(x=>x.name===name&&!x.end))return alert('このキャストは別の接客記録が開始中です。先に終了してください。');
- rows.push({request:id,table:String(request.table),name,start:now,end:null,day:liveBusinessDay(now)});
- }else{if(!active)return;active.end=now}
- if(writeLiveLog(rows)){renderLiveSchedule();renderLocalAnalysis()}
+let sharedServiceRows=[],sharedServiceReady=false,sharedServiceBusy=false,sharedServiceSeq=0;
+async function syncServiceLogs(pin){
+ if(sharedServiceBusy)return;
+ const seq=++sharedServiceSeq;
+ try{const d=await callApi('/photo/service-log',{pin,action:'list'});if(seq!==sharedServiceSeq||sharedServiceBusy)return;if(d.ok!==true||!Array.isArray(d.rows))throw Error('共有API未対応');sharedServiceRows=d.rows;sharedServiceReady=true}catch(e){if(seq===sharedServiceSeq)sharedServiceReady=false}
+}
+async function recordLiveService(button){
+ if(sharedServiceBusy)return;
+ const pin=staffPinCache||getStaffPin();if(!pin)return;
+ if(!sharedServiceReady)return alert('共有接客記録に接続できません。受付を更新してください。');
+ sharedServiceBusy=true;++sharedServiceSeq;button.disabled=true;
+ try{const d=await callApi('/photo/service-log',{pin,action:button.dataset.action,request:button.dataset.request,name:button.dataset.cast});if(d.ok!==true||!Array.isArray(d.rows))throw Error('保存結果を確認できません');sharedServiceRows=d.rows;renderLiveSchedule()}catch(e){alert('接客記録：'+e.message)}finally{sharedServiceBusy=false;button.disabled=false;await syncServiceLogs(pin);renderLiveSchedule()}
 }
 function liveServiceControls(r){
- const id=String(r.id),rows=readLiveLog().filter(x=>x.request===id);
+ const id=String(r.id),rows=sharedServiceRows.filter(x=>x.request===id);
  const names=[...new Set([...(r.schedule||[]).flatMap(x=>String(x.name||'').split(/[・、＋+＆&]/).map(n=>n.trim()).filter(Boolean)),...rows.map(x=>x.name)])];
- return '<details data-live-details="'+esc(id)+'"><summary>実際の接客を記録（この端末のみ）</summary>'+names.map(name=>{
+ return '<details data-live-details="'+esc(id)+'"><summary>実際の接客を記録（'+(sharedServiceReady?'端末間共有':'共有未接続')+'）</summary>'+names.map(name=>{
  const active=rows.some(x=>x.name===name&&!x.end),count=rows.filter(x=>x.name===name&&x.end).length;
- return '<div style="display:flex;align-items:center;gap:8px;margin:6px 0"><span style="flex:1">'+esc(name)+' ／ '+(active?'接客中':count?'終了 '+count+'回':'未記録')+'</span><button type="button" data-request="'+esc(id)+'" data-cast="'+esc(name)+'" data-action="'+(active?'end':'start')+'" onclick="recordLiveService(this)">'+(active?'終了':'開始')+'</button></div>';
+ return '<div style="display:flex;align-items:center;gap:8px;margin:6px 0"><span style="flex:1">'+esc(name)+' ／ '+(active?'接客中':count?'終了 '+count+'回':'未記録')+'</span><button type="button" data-request="'+esc(id)+'" data-cast="'+esc(name)+'" data-action="'+(active?'end':'start')+'" onclick="recordLiveService(this)" '+(!sharedServiceReady||sharedServiceBusy?'disabled':'')+'>'+(active?'終了':'開始')+'</button></div>';
  }).join('')+visitOutcomeControls(r,names)+'</details>';
 }
 
@@ -577,7 +578,7 @@ async function saveAttendance(){
  }catch(e){out.textContent='確定失敗：'+e.message+'。スタッフPINを確認してください。'}
  finally{button.disabled=false;toggles.forEach(b=>b.disabled=false)}
 }
-let refreshingRequests=false;async function refreshRequests(){if(refreshingRequests)return;const pin=staffPinCache||getStaffPin();if(!/^\d{4}$/.test(pin)){document.getElementById('notifyResult').textContent='スタッフPINを入力すると受付が表示されます';return}refreshingRequests=true;try{const data=await callApi('/photo/requests',{pin});if(!Array.isArray(data.requests))throw Error('受付情報の形式が不正です');remoteRequests=data.requests;sharedMode=true;await loadAttendance();document.getElementById('notifyResult').textContent='最新の受付を表示しています';render();renderSchedule();renderFloorBoard()}catch(e){document.getElementById('notifyResult').textContent=e.message}finally{refreshingRequests=false}}
+let refreshingRequests=false;async function refreshRequests(){if(refreshingRequests)return;const pin=staffPinCache||getStaffPin();if(!/^\d{4}$/.test(pin)){document.getElementById('notifyResult').textContent='スタッフPINを入力すると受付が表示されます';return}refreshingRequests=true;try{const data=await callApi('/photo/requests',{pin});if(!Array.isArray(data.requests))throw Error('受付情報の形式が不正です');remoteRequests=data.requests;sharedMode=true;await Promise.all([loadAttendance(),syncServiceLogs(pin)]);document.getElementById('notifyResult').textContent='最新の受付を表示しています';render();renderSchedule();renderFloorBoard();renderLiveSchedule()}catch(e){document.getElementById('notifyResult').textContent=e.message}finally{refreshingRequests=false}}
 function openRequestEdit(id){
  const r=remoteRequests.find(x=>x.id===id),area=document.getElementById('requestEditor');if(!r)return;
  const casts=remoteLoaded?remoteCasts:db.casts;
