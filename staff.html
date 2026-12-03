@@ -650,7 +650,7 @@ try{const staffEntry=location.pathname.endsWith('/staff.html')||new URLSearchPar
 const unifiedPinIds=["notifyPin","specialPin","specialHistoryPin","attendancePin","salesPin","seatPin","publishPin"];
 function applyUnifiedPin(pin){
  staffPinCache=pin;inAppNotifyPin=pin;
- unifiedPinIds.forEach(id=>{const field=document.getElementById(id);if(field)field.value=pin});
+ unifiedPinIds.forEach(id=>{const field=document.getElementById(id);if(field)field.value=pin==='firebase-session'?'':pin});
  document.getElementById('unifiedPinLabel').style.display=pin?'none':'';
  document.getElementById('unifiedLogin').style.display=pin?'none':'';
  document.getElementById('unifiedLogout').hidden=!pin;
@@ -662,7 +662,7 @@ async function unifiedStaffLogin(){
  const input=document.getElementById('unifiedStaffPin'),out=document.getElementById('unifiedStatus'),pin=input.value.trim(),btn=document.getElementById('unifiedLogin');
  if(!( /^\d{4}$/.test(pin)||pin==='firebase-session'&&window.kissFirebaseAuth?.currentUser)){out.textContent='4桁のPINを入力してください';return}
  btn.disabled=true;
- try{const verified=await callApi('/photo/requests',{pin});if(!Array.isArray(verified.requests))throw Error('受付情報を確認できません');sessionStorage.setItem('kiss_staff_pin',pin);sessionStorage.setItem('kiss_staff_notify_pin',pin);applyUnifiedPin(pin);input.value='';refreshRequests();refreshInAppNotifications();loadSpecialHistory();refreshTablePresence();if(document.body.classList.contains('staff-manual-focus'))openManualVisits()}catch(e){sessionStorage.removeItem('kiss_notify_pin');sessionStorage.removeItem('kiss_staff_pin');sessionStorage.removeItem('kiss_staff_notify_pin');applyUnifiedPin('');out.textContent='認証失敗：'+e.message}finally{btn.disabled=false}
+ try{const verified=await callApi('/photo/requests',{pin});if(!Array.isArray(verified.requests))throw Error('受付情報を確認できません');sessionStorage.setItem('kiss_staff_pin',pin);sessionStorage.setItem('kiss_staff_notify_pin',pin);applyUnifiedPin(pin);input.value='';refreshRequests();refreshInAppNotifications();refreshTablePresence();if(document.body.classList.contains('staff-manual-focus'))openManualVisits()}catch(e){sessionStorage.removeItem('kiss_notify_pin');sessionStorage.removeItem('kiss_staff_pin');sessionStorage.removeItem('kiss_staff_notify_pin');applyUnifiedPin('');out.textContent='認証失敗：'+e.message}finally{btn.disabled=false}
 }
 async function unifiedStaffLogout(){
  const wasFirebase=staffPinCache==='firebase-session';
@@ -718,7 +718,7 @@ const auth=getAuth(initializeApp({apiKey:'AIzaSyDrIO42RKi0oyjkXO-z3uH7eJcuLR8_Il
 window.kissFirebaseAuth=auth;window.kissFirebaseSignOut=()=>signOut(auth);
 onAuthStateChanged(auth,async user=>{
  if(!document.body.classList.contains('staff-entry'))return;
- if(!user){if(staffPinCache==='firebase-session')applyUnifiedPin('');return}
+ if(!user||user.email!=='kurousagiseira@gmail.com'){if(staffPinCache==='firebase-session'){applyUnifiedPin('');location.reload()}return}
  if(staffPinCache||user.email!=='kurousagiseira@gmail.com')return;
  try{const result=await callApi('/photo/firebase-session',{idToken:await user.getIdToken()});if(result.role!=='admin'||staffPinCache)return;applyUnifiedPin('firebase-session');refreshRequests();refreshInAppNotifications();loadSpecialHistory();refreshTablePresence()}catch(e){console.warn('Firebase session unavailable; PIN login remains available')}
 });
