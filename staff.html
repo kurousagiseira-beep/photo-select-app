@@ -787,8 +787,8 @@ const auth=getAuth(initializeApp({apiKey:'AIzaSyDrIO42RKi0oyjkXO-z3uH7eJcuLR8_Il
 window.kissFirebaseAuth=auth;window.kissFirebaseSignOut=()=>signOut(auth);
 onAuthStateChanged(auth,async user=>{
  if(!document.body.classList.contains('staff-entry'))return;
- if(!user||user.email!=='kurousagiseira@gmail.com'){if(staffPinCache==='firebase-session'){applyUnifiedPin('');location.reload()}return}
- if(staffPinCache||user.email!=='kurousagiseira@gmail.com')return;
- try{const result=await callApi('/photo/firebase-session',{idToken:await user.getIdToken()});if(result.role!=='admin'||staffPinCache)return;applyUnifiedPin('firebase-session');refreshRequests();refreshInAppNotifications();loadSpecialHistory();refreshTablePresence()}catch(e){console.warn('Firebase session unavailable; PIN login remains available')}
+ if(!user||!['kurousagiseira@gmail.com','kurousagiseira+staff@gmail.com'].includes(user.email)){if(staffPinCache==='firebase-session'){applyUnifiedPin('');location.reload()}return}
+ if(staffPinCache||!['kurousagiseira@gmail.com','kurousagiseira+staff@gmail.com'].includes(user.email))return;
+ try{const result=await callApi('/photo/firebase-session',{idToken:await user.getIdToken()});if(!['admin','staff'].includes(result.role)||staffPinCache)return;applyUnifiedPin('firebase-session');refreshRequests();refreshInAppNotifications();loadSpecialHistory();refreshTablePresence()}catch(e){console.warn('Firebase session unavailable; PIN login remains available')}
 });
 </script></html>
