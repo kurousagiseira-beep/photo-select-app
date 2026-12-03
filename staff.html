@@ -459,6 +459,24 @@ async function loadAllRankings(){
   const list=rows=>rows.map(([name,n],i)=>'<div class="rank-row rank-place-'+(i+1)+'"><span>'+(i+1)+'位 '+esc(name)+'</span><b>'+Number(n)+'件</b></div>').join('')||'<p class="muted">まだ指名がありません</p>';
   const sections=[['send','🚶 送り指名'],['drink','🥂 飲み直し'],['photo','📸 写真指名'],['new','✨ 新規指名']];
   out.innerHTML='<div class="rank-new-guests"><h4>👥 '+esc(d.month)+' 新規客</h4><div class="rank-metrics"><div><strong>'+Number(d.newGuests.groups||0)+'</strong><span>組</span></div><div><strong>'+Number(d.newGuests.people||0)+'</strong><span>名</span></div></div></div><div class="rank-compact-grid">'+sections.map(([key,title])=>'<section class="rank-section"><div class="rank-title"><h4>'+title+'</h4><b>合計 '+Number(d.totals[key]||0)+'件</b></div><div class="rank-top">'+list(sorted(d.rankings[key]).slice(0,3))+'</div><button type="button" class="rank-detail" data-rank="'+key+'">詳細・全員表示</button></section>').join('')+'</div><p class="muted">※通常受付・旧実績は組単位、個別実績はお客様単位。保存履歴に上限がある場合があります。</p>';
+  const saveImage=document.createElement('button');saveImage.type='button';saveImage.textContent='画像を保存・共有';saveImage.style.cssText='width:100%;margin:12px 0;min-height:44px';out.prepend(saveImage);
+  saveImage.onclick=async()=>{
+   saveImage.disabled=true;
+   try{
+    const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1200;const c=canvas.getContext('2d');
+    const gold='#e9c46a',white='#f5e8c9';
+    const txt=(value,x,y,size,color=white,align='left',max)=>{c.font='bold '+size+'px sans-serif';c.fillStyle=color;c.textAlign=align;if(max)c.fillText(String(value),x,y,max);else c.fillText(String(value),x,y)};
+    c.fillStyle='#141414';c.fillRect(0,0,1080,1200);c.strokeStyle=gold;c.lineWidth=3;c.strokeRect(22,22,1036,1156);
+    txt('CLUB KISS',540,100,62,gold,'center');txt(d.month.replace('-','年')+'月 指名ランキング',540,165,40,white,'center');
+    c.fillStyle='#292318';c.fillRect(48,205,984,105);txt('新規来店  '+Number(d.newGuests.groups||0)+'組 ／ '+Number(d.newGuests.people||0)+'名',540,273,43,gold,'center');
+    sections.forEach(([key,title],i)=>{const x=48+(i%2)*502,y=340+Math.floor(i/2)*390,w=482; c.fillStyle='#1e1e1e';c.fillRect(x,y,w,365);c.strokeStyle='#806737';c.strokeRect(x,y,w,365);txt(title.replace(/^[^ ]+ /,''),x+20,y+55,37,gold,'left',w-40);txt('合計 '+Number(d.totals[key]||0)+'件',x+20,y+100,28,gold);const rows=sorted(d.rankings[key]).slice(0,3);if(!rows.length)txt('該当なし',x+20,y+185,30);rows.forEach(([name,n],j)=>{const ry=y+120+j*75;c.fillStyle=j===0?'#392d13':'#292929';c.fillRect(x+12,ry,w-24,65);txt((j+1)+'位 '+name,x+24,ry+43,30,white,'left',w-125);txt(n+'件',x+w-24,ry+43,32,gold,'right')})});
+    txt('各部門 上位3名 ／ 保存時点の集計',540,1150,24,'#b7a98b','center');
+    const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw Error('画像を生成できません');
+    const file=new File([blob],'CLUB-KISS-ranking-'+d.month+'.png',{type:'image/png'});
+    if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file]});return}catch(e){if(e.name==='AbortError')return}}
+    const url=URL.createObjectURL(blob),dialog=document.createElement('dialog');dialog.className='rank-detail-dialog';const img=document.createElement('img');img.src=url;img.style.cssText='width:100%;height:auto';const link=document.createElement('a');link.href=url;link.download=file.name;link.textContent='PNG画像を保存';const note=document.createElement('p');note.textContent='iPhoneでは画像を長押しして写真に保存できます。';const close=document.createElement('button');close.textContent='閉じる';close.onclick=()=>dialog.close();dialog.append(img,note,link,close);dialog.onclose=()=>{URL.revokeObjectURL(url);dialog.remove()};document.body.append(dialog);dialog.showModal();
+   }catch(e){alert('画像保存に失敗しました：'+e.message)}finally{saveImage.disabled=false}
+  };
   out.querySelectorAll('[data-rank]').forEach(btn=>btn.onclick=()=>{const key=btn.dataset.rank,dialog=document.createElement('dialog');dialog.className='rank-detail-dialog';dialog.innerHTML='<h3>'+esc(sections.find(x=>x[0]===key)[1])+' 全順位</h3><p>合計 '+Number(d.totals[key]||0)+'件</p>'+list(sorted(d.rankings[key]))+'<button type="button">閉じる</button>';dialog.querySelector('button').onclick=()=>dialog.close();dialog.onclose=()=>dialog.remove();document.body.append(dialog);dialog.showModal()});
 
  }catch(e){out.textContent='集計できません：'+e.message}
