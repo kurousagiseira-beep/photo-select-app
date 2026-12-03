@@ -213,7 +213,9 @@ function renderLiveSchedule(){
  const status=current.length?'接客予定中':next.length?'開始・交代待ち':slots.length?'予定終了・送り確認':'時間未設定';
  cards.push('<div class="panel live-timer-card '+(seconds!==null&&seconds<=60?'timer-urgent':current.length?'timer-active':next.length?'timer-wait':'timer-ended')+'"><div class="timer-head"><b>'+esc(specialTableLabel(String(r.table)))+' ／ '+esc(status)+'</b><b class="timer-clock">'+clock+'<small>'+(current.length?'交代まで':next.length?'開始まで':'')+'</small></b></div><p>お客様名：'+esc(guestNameLabel(r))+'</p><p>写真指名：'+esc((r.names||[]).join('・')||'なし')+'</p><p>現在：'+esc(current.map(x=>x.name).join('・')||'—')+'</p><p>次：'+esc(next.map(x=>x.name).join('・')||'—')+'</p>'+(conflicts.has(String(r.table))?'<p style="color:#ffb0a0;font-weight:bold">⚠ 卓被り：'+esc([...conflicts.get(String(r.table))].join(' ／ '))+'</p>':'')+liveServiceControls(r)+'</div>');
  }
- el.innerHTML=cards.join('')||'<p class="muted">本日の受付はありません。スタッフPINで受付を更新してください。</p>';
+ const activeRows=sharedServiceRows.filter(x=>!x.end);
+ const activePanel=activeRows.length?'<div class="panel"><h3>現在の共有接客記録</h3>'+activeRows.map(x=>'<p>'+esc(x.table)+'卓 ／ '+esc(x.name)+' <button type="button" data-request="'+esc(x.request)+'" data-cast="'+esc(x.name)+'" data-action="end" onclick="recordLiveService(this)" '+(!sharedServiceReady||sharedServiceBusy?'disabled':'')+'>終了</button></p>').join('')+'</div>':'';
+ el.innerHTML=activePanel+(cards.join('')||'<p class="muted">本日の受付はありません。スタッフPINで受付を更新してください。</p>');
  el.querySelectorAll('details[data-live-details]').forEach(x=>{x.open=openDetails.has(x.dataset.liveDetails)});
 }
 initLocalAnalysis();
