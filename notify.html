@@ -16,7 +16,7 @@ const auth=getAuth(initializeApp({apiKey:'AIzaSyDrIO42RKi0oyjkXO-z3uH7eJcuLR8_Il
 window.kissFirebaseAuth=auth;window.kissFirebaseSignOut=()=>signOut(auth);
 onAuthStateChanged(auth,async user=>{
  if(!user){if(pin==='firebase-session'){pin='';disconnect()}return}
- if(pin||user.email!=='kurousagiseira@gmail.com')return;
- try{const token=await user.getIdToken();const check=await fetch(API+'/photo/firebase-session',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken:token})});if(!check.ok||(await check.json()).role!=='admin'||pin)return;pin='firebase-session';await load();document.getElementById('login').hidden=true;document.getElementById('inbox').hidden=false;pushState()}catch(e){pin='';document.getElementById('login').hidden=false;document.getElementById('inbox').hidden=true}
+ if(pin||!['kurousagiseira@gmail.com','kurousagiseira+staff@gmail.com'].includes(user.email))return;
+ try{const token=await user.getIdToken();const check=await fetch(API+'/photo/firebase-session',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken:token})});if(!check.ok||!['admin','staff'].includes((await check.json()).role)||pin)return;pin='firebase-session';await load();document.getElementById('login').hidden=true;document.getElementById('inbox').hidden=false;pushState()}catch(e){pin='';document.getElementById('login').hidden=false;document.getElementById('inbox').hidden=true}
 });
 </script></body></html>
