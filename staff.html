@@ -113,18 +113,18 @@ function liveSlotTime(value,base){const m=/^(\d{1,2}):(\d{2})$/.exec(String(valu
 const liveLogKey='kiss_actual_service_v1';
 function readLiveLog(){try{const x=JSON.parse(localStorage.getItem(liveLogKey)||'[]');return Array.isArray(x)?x:[]}catch(e){return []}}
 function writeLiveLog(rows){try{localStorage.setItem(liveLogKey,JSON.stringify(rows));return true}catch(e){alert('接客記録を保存できませんでした');return false}}
-let sharedServiceRows=[],sharedServiceReady=false,sharedServiceBusy=false,sharedServiceSeq=0;
+let sharedOutcomes=[],sharedServiceRows=[],sharedServiceReady=false,sharedServiceBusy=false,sharedServiceSeq=0;
 async function syncServiceLogs(pin){
  if(sharedServiceBusy)return;
  const seq=++sharedServiceSeq;
- try{const d=await callApi('/photo/service-log',{pin,action:'list'});if(seq!==sharedServiceSeq||sharedServiceBusy)return;if(d.ok!==true||!Array.isArray(d.rows))throw Error('共有API未対応');sharedServiceRows=d.rows;sharedServiceReady=true}catch(e){if(seq===sharedServiceSeq)sharedServiceReady=false}
+ try{const d=await callApi('/photo/service-log',{pin,action:'list'});if(seq!==sharedServiceSeq||sharedServiceBusy)return;if(d.ok!==true||!Array.isArray(d.rows))throw Error('共有API未対応');sharedServiceRows=d.rows;sharedOutcomes=Array.isArray(d.outcomes)?d.outcomes:[];sharedServiceReady=true}catch(e){if(seq===sharedServiceSeq)sharedServiceReady=false}
 }
 async function recordLiveService(button){
  if(sharedServiceBusy)return;
  const pin=staffPinCache||getStaffPin();if(!pin)return;
  if(!sharedServiceReady)return alert('共有接客記録に接続できません。受付を更新してください。');
  sharedServiceBusy=true;++sharedServiceSeq;button.disabled=true;
- try{const d=await callApi('/photo/service-log',{pin,action:button.dataset.action,request:button.dataset.request,name:button.dataset.cast});if(d.ok!==true||!Array.isArray(d.rows))throw Error('保存結果を確認できません');sharedServiceRows=d.rows;renderLiveSchedule()}catch(e){alert('接客記録：'+e.message)}finally{sharedServiceBusy=false;button.disabled=false;await syncServiceLogs(pin);renderLiveSchedule()}
+ try{const d=await callApi('/photo/service-log',{pin,action:button.dataset.action,request:button.dataset.request,name:button.dataset.cast});if(d.ok!==true||!Array.isArray(d.rows))throw Error('保存結果を確認できません');sharedServiceRows=d.rows;sharedOutcomes=Array.isArray(d.outcomes)?d.outcomes:[];renderLiveSchedule()}catch(e){alert('接客記録：'+e.message)}finally{sharedServiceBusy=false;button.disabled=false;await syncServiceLogs(pin);renderLiveSchedule()}
 }
 function liveServiceControls(r){
  const id=String(r.id),rows=sharedServiceRows.filter(x=>x.request===id);
@@ -143,12 +143,12 @@ async function saveVisitOutcome(button){
  if(!send||!drink)return alert('送り・飲み直しの結果を両方選択してください');
  if(!confirm('この組の共有結果を登録・上書きしますか？ LINE通知は送信しません。'))return;
  button.disabled=true;
- try{const d=await callApi('/photo/service-log',{pin,action:'outcome',request:button.dataset.request,send:send==='なし'?'__none__':send,drink:drink==='なし'?'__none__':drink});if(d.ok!==true)throw Error('保存結果を確認できません');alert('共有結果を保存しました');await loadSharedAnalysis()}catch(e){alert('保存失敗：'+e.message)}finally{button.disabled=false}
+ try{const d=await callApi('/photo/service-log',{pin,action:'outcome',request:button.dataset.request,expected:Number(button.dataset.revision||0),send:send==='なし'?'__none__':send,drink:drink==='なし'?'__none__':drink});if(d.ok!==true)throw Error('保存結果を確認できません');alert('共有結果を保存しました');await syncServiceLogs(pin);renderLiveSchedule();await loadSharedAnalysis()}catch(e){alert('保存失敗：'+e.message)}finally{button.disabled=false}
 }
 function visitOutcomeControls(r,names){
- const id=String(r.id),old={};
- const options=value=>['','なし',...new Set(names)].map(n=>'<option value="'+esc(n)+'" '+(n===value?'selected':'')+'>'+esc(n||'未確認')+'</option>').join('');
- return '<p class="muted">共有結果記録（LINE通知なし・1組につき各1名。登録済み結果は月間集計で確認）</p><label>送り<select data-outcome-send>'+options(old.send)+'</select></label><label>飲み直し<select data-outcome-drink>'+options(old.drink)+'</select></label><button type="button" data-request="'+esc(id)+'" onclick="saveVisitOutcome(this)">結果を保存</button>';
+ const id=String(r.id),saved=sharedOutcomes.find(x=>String(x.request)===id),old=saved?{send:saved.send==='__none__'?'なし':saved.send,drink:saved.drink==='__none__'?'なし':saved.drink}:{};
+ const options=value=>['','なし',...new Set([...names,...[old.send,old.drink].filter(n=>n&&n!=='なし')])].map(n=>'<option value="'+esc(n)+'" '+(n===value?'selected':'')+'>'+esc(n||'未確認')+'</option>').join('');
+ return '<p class="muted">共有結果記録（LINE通知なし・1組につき各1名。登録済み結果を再表示）</p><label>送り<select data-outcome-send>'+options(old.send)+'</select></label><label>飲み直し<select data-outcome-drink>'+options(old.drink)+'</select></label><button type="button" data-request="'+esc(id)+'" data-revision="'+Number(saved?.updated||0)+'" onclick="saveVisitOutcome(this)">結果を保存</button>';
 }
 let sharedAnalysisSeq=0,sharedHistoryRows=[],sharedHistoryMonth='';
 async function loadSharedAnalysis(){
