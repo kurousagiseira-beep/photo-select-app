@@ -194,11 +194,11 @@ initLocalAnalysis();
 setInterval(()=>{const el=document.getElementById('liveScheduleCards');if(el&&el.contains(document.activeElement))return;renderLiveSchedule()},1000);
 
 function businessDay(t){return new Date(Number(t)-9*3600000).toISOString().slice(0,10)}
-function floorScheduleStatus(x,clock){let start=Number(x.startMinute),end=Number(x.endMinute);if(!Number.isFinite(start)||!Number.isFinite(end))return '時刻未設定';if(start<300)start+=1440;if(end<start)end+=1440;return clock>=start&&clock<end?'接客中':clock<start?'予定':'終了'}
+function floorScheduleStatus(x,clock){const start=liveSlotTime(x.start,x.requestTime),end=liveSlotTime(x.end,x.requestTime);if(!Number.isFinite(start)||!Number.isFinite(end)||end<=start)return '時刻未設定';return clock>=start&&clock<end?'接客中':clock<start?'予定':'終了'}
 function renderFloorBoard(){
  const el=document.getElementById('floorBoard');if(!el)return;
- const now=new Date(),jst=new Date(now.getTime()+9*3600000),minute=jst.getUTCHours()*60+jst.getUTCMinutes(),clock=minute<300?minute+1440:minute;
- const rows=remoteRequests.filter(r=>r.status!=='cancel'&&Number.isFinite(Number(r.time))&&businessDay(r.time)===businessDay(now.getTime())).flatMap(r=>(r.schedule||[]).map(x=>({...x,table:r.table||'未設定',party:r.partySize||1})));
+ const now=new Date(),clock=now.getTime();
+ const rows=remoteRequests.filter(r=>r.status!=='cancel'&&Number.isFinite(Number(r.time))&&businessDay(r.time)===businessDay(now.getTime())).flatMap(r=>(r.schedule||[]).map(x=>({...x,requestTime:Number(r.time),table:r.table||'未設定',party:r.partySize||1})));
  el.innerHTML=rows.length?'<div style="overflow:auto"><table style="width:100%"><tr><th>卓</th><th>キャスト</th><th>時間</th><th>状況</th></tr>'+rows.map(x=>'<tr><td>'+esc(x.table)+'卓</td><td>'+esc(x.name)+'</td><td>'+esc(x.start)+'〜'+esc(x.end)+'</td><td>'+(floorScheduleStatus(x,clock))+'</td></tr>').join('')+'</table></div>':'<p class="muted">本日の接客予定はまだありません。</p>';
 }
 let salesOcrWorker=null;
@@ -561,7 +561,7 @@ async function loadAttendance(){
  try{const data=await fetch(API+'/photo/casts',{cache:'no-store'}).then(r=>r.json());if(document.getElementById('attendanceList').dataset.dirty==='1')return;if(data.error)throw Error(data.error);attendance=data.attendance||{};attendanceDate=data.date;renderAttendance();document.getElementById('attendanceResult').textContent=''}catch(e){document.getElementById('attendanceResult').textContent='読み込み失敗：'+e.message}
 }
 async function saveAttendance(){
- const pin=String(document.getElementById('attendancePin').value||'').trim();
+ const pin=String(staffPinCache||document.getElementById('attendancePin').value||getStaffPin()||'').trim();
  const out=document.getElementById('attendanceResult');
  if(!/^\d{4}$/.test(pin)){out.textContent='確定用スタッフPINを4桁入力してください';document.getElementById('attendancePin').scrollIntoView({block:'center'});document.getElementById('attendancePin').focus();return}
  const button=document.getElementById('confirmAttendance');
