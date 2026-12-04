@@ -5,5 +5,8 @@ const auth=getAuth(initializeApp({apiKey:'AIzaSyDrIO42RKi0oyjkXO-z3uH7eJcuLR8_Il
 const $=id=>document.getElementById(id);
 onAuthStateChanged(auth,user=>{$('authForm').hidden=!!user;$('logoutBtn').hidden=!user;$('authStatus').textContent=user?(user.email==='kurousagiseira@gmail.com'?'管理者':'スタッフ')+'：ログイン済み':'共通ログインしてください';});
 $('authForm').onsubmit=async e=>{e.preventDefault();$('loginBtn').disabled=true;try{await setPersistence(auth,browserLocalPersistence);await signInWithEmailAndPassword(auth,$('role').value==='admin'?'kurousagiseira@gmail.com':'kurousagiseira+staff@gmail.com',$('password').value);$('password').value='';}catch(e){$('authStatus').textContent='ログイン失敗：パスワードをご確認ください';}finally{$('loginBtn').disabled=false;}};
-$('logoutBtn').onclick=async()=>{try{await signOut(auth);for(const k of ['kiss_notify_pin','kiss_staff_pin','kiss_staff_notify_pin'])sessionStorage.removeItem(k);}catch(e){$('authStatus').textContent='ログアウト失敗：再試行してください';}};
-</script></html>
+$('logoutBtn').onclick=async()=>{try{await signOut(auth);localStorage.setItem('kiss_global_logout_v1',String(Date.now()));for(const k of ['kiss_notify_pin','kiss_staff_pin','kiss_staff_notify_pin'])sessionStorage.removeItem(k);}catch(e){$('authStatus').textContent='ログアウト失敗：再試行してください';}};
+</script><script>
+window.addEventListener('storage',e=>{if(e.key==='kiss_global_logout_v1'&&e.newValue){for(const k of ['kiss_notify_pin','kiss_staff_pin','kiss_staff_notify_pin'])sessionStorage.removeItem(k);location.reload();}});
+</script>
+</html>
