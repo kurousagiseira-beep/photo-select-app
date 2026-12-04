@@ -269,4 +269,8 @@ function removePhoto(id,index){if(!confirm('この写真を削除しますか？
 function toggleActive(id){const c=findEditableCast(id);if(!c)return;c.active=c.active===false;render();document.getElementById('publishResult').textContent='表示設定を変更しました。「お客様へ公開」で反映してください'}
 function deleteCast(id){if(!confirm('このキャストを削除しますか？'))return;if(remoteLoaded)remoteCasts=remoteCasts.filter(c=>String(c.id)!==String(id));else db.casts=db.casts.filter(c=>String(c.id)!==String(id));render();document.getElementById('publishResult').textContent='削除を反映するには「お客様へ公開」を押してください'}
 try{const staffEntry=location.pathname.endsWith('/staff.html')||new URLSearchParams(location.search).get('mode')==='staff';document.body.classList.add(staffEntry?'staff-entry':'customer-entry');show(staffEntry?'staff':'customer');initQrTable();loadTableConfig();initCanChoices();if(!staffEntry&&tableNumber){pingTablePresence();setInterval(pingTablePresence,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)pingTablePresence()})}if(staffEntry)loadAttendance();setInterval(()=>{if(!document.getElementById('staff').classList.contains('hide')&&staffPinCache)refreshRequests();syncSharedState()},3500)}catch(e){document.getElementById('sent').textContent='表示エラー：'+e.message;console.error(e)}
-</script></html>
+</script>
+<script id="kiss-portal-home-v1">
+(()=>{const a=document.createElement('a');a.href='https://kurousagiseira-beep.github.io/photo-select-app/portal.html';a.textContent='🏠 ホームに戻る';a.setAttribute('aria-label','CLUB KISS ホームに戻る');a.style.cssText='display:block;position:relative;box-sizing:border-box;width:max-content;max-width:100%;margin:8px 12px 8px auto;padding:10px 14px;background:#dfc180;color:#111;border-radius:9px;font: bold 14px system-ui,sans-serif;text-decoration:none;';document.body.prepend(a);if(!new URLSearchParams(location.search).has('fromPortal'))a.hidden=true;})();
+</script>
+</html>
