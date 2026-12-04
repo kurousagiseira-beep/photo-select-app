@@ -704,7 +704,7 @@ async function unifiedStaffLogin(){
 }
 async function unifiedStaffLogout(){
  const wasFirebase=!!window.kissFirebaseAuth?.currentUser;
- sessionStorage.removeItem('kiss_notify_pin');sessionStorage.removeItem('kiss_staff_pin');sessionStorage.removeItem('kiss_staff_notify_pin');applyUnifiedPin('');document.getElementById('unifiedStaffPin').value='';if(wasFirebase){try{await window.kissFirebaseSignOut()}catch(e){document.getElementById('unifiedStatus').textContent='ログアウト失敗：'+e.message;return}}location.reload();
+ sessionStorage.removeItem('kiss_notify_pin');sessionStorage.removeItem('kiss_staff_pin');sessionStorage.removeItem('kiss_staff_notify_pin');applyUnifiedPin('');document.getElementById('unifiedStaffPin').value='';if(wasFirebase){try{await window.kissFirebaseSignOut();localStorage.setItem('kiss_global_logout_v1',String(Date.now()))}catch(e){document.getElementById('unifiedStatus').textContent='ログアウト失敗：'+e.message;return}}location.reload();
 }
 if(document.body.classList.contains('staff-entry')){
  applyUnifiedPin('');
@@ -791,4 +791,7 @@ onAuthStateChanged(auth,async user=>{window.kissVerifiedFirebaseUid=null;
  if(staffPinCache||!['kurousagiseira@gmail.com','kurousagiseira+staff@gmail.com'].includes(user.email))return;
  let stage='Firebase session';try{const token=await user.getIdToken();const result=await callApi('/photo/firebase-session',{idToken:token});if(!['admin','staff'].includes(result.role))throw Error('権限応答が不正です');if(staffPinCache)return;for(const endpoint of ['/photo/requests','/photo/special-history','/photo/table-details']){stage=endpoint;await callApi(endpoint,{idToken:token})}if(auth.currentUser?.uid!==user.uid||staffPinCache)return;window.kissVerifiedFirebaseUid=user.uid;applyUnifiedPin('firebase-session');refreshRequests();refreshInAppNotifications();loadSpecialHistory();refreshTablePresence()}catch(e){const panel=document.getElementById('unifiedStaffAuth');panel.hidden=false;panel.style.setProperty('display','block','important');document.getElementById('unifiedStatus').textContent='共通認証失敗 ['+stage+']：'+e.message+'。従来のPINで認証できます。';console.warn('Firebase session unavailable; PIN login remains available')}
 });
-</script></html>
+</script><script>
+window.addEventListener('storage',e=>{if(e.key==='kiss_global_logout_v1'&&e.newValue){for(const k of ['kiss_notify_pin','kiss_staff_pin','kiss_staff_notify_pin'])sessionStorage.removeItem(k);location.reload();}});
+</script>
+</html>
