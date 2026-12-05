@@ -1,0 +1,807 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#14110b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="KISS STAFF"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="./staff-manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="./staff-icon.svg"><link rel="apple-touch-icon" sizes="180x180" href="./staff-icon.png?v=2"><title>CLUB KISS スタッフ管理</title><style>:root{font-family:system-ui;background:#090909;color:#f5e8c9}*{box-sizing:border-box}body{margin:0}header{padding:25px 16px;text-align:center;border-bottom:1px solid #6f5525;background:#14110b}h1{letter-spacing:4px;color:#e6c16b;margin:0}small{color:#b89b62}nav{display:flex;position:sticky;top:0;background:#111;z-index:2}nav button{flex:1;border-radius:0}button{background:#b99545;color:#120e05;border:0;border-radius:10px;padding:12px;font-weight:700;cursor:pointer}nav button{background:#171717;color:#e4c67e;border-bottom:2px solid #333}nav button.active{border-color:#e7bc60}main{padding:16px;max-width:900px;margin:auto}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:14px}.card{background:#191919;border:1px solid #57441e;border-radius:14px;overflow:hidden}.photo{width:100%;aspect-ratio:3/4;object-fit:cover;background:#292929;display:grid;place-items:center;font-size:55px}.info{padding:12px}.info p{color:#bbb;font-size:13px}.photo-strip{display:flex;overflow-x:auto;scroll-snap-type:x mandatory}.photo-strip img{flex:0 0 100%;width:100%;aspect-ratio:3/4;object-fit:cover;scroll-snap-align:start}.photo-count{font-size:12px;color:#e6c16b;padding:5px 10px}.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.thumbs img{width:65px;height:85px;object-fit:cover;border-radius:6px}.selected{outline:3px solid #e4bd63}input,textarea{font-size:16px;background:#222;color:white;border:1px solid #705c32;border-radius:8px;padding:12px;width:100%;margin:6px 0 12px}section{margin-bottom:25px}.panel{padding:16px;background:#171717;border:1px solid #53401d;border-radius:12px;margin:12px 0}.muted{color:#aaa;font-size:13px}.danger{background:#69312b;color:white}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.hide{display:none}hr{border:0;border-top:1px solid #55421f;margin:20px 0}#welcome{padding:24px 20px;text-align:center}#welcome h2{font-size:26px}#welcome label{display:block;font-size:20px;font-weight:700;margin:24px 0 12px}#welcomePartySize{display:block;appearance:none;-webkit-appearance:none;width:100%;height:104px;min-height:104px;margin:18px 0 24px;padding:12px 54px 12px 18px;font-size:36px;font-weight:800;text-align:center;text-align-last:center;color:#f5e8c9;background:#242017;border:3px solid #d3ab58;border-radius:18px}#welcome label{position:relative}#welcome label:after{content:'⌄';position:absolute;right:22px;bottom:54px;color:#e6c16b;font-size:32px;pointer-events:none}#welcome button{width:100%;min-height:60px;font-size:19px}body.customer-entry nav{display:none}body.staff-entry #tab-customer{display:none}body.staff-entry #welcome,body.staff-entry #customer{display:none!important}body.customer-entry #staff,body.customer-entry #admin{display:none!important}#welcome{padding:26px 18px;text-align:center}#welcome h2{font-size:28px}#welcome .welcome-instruction{font-size:20px;font-weight:700;margin:24px 0 28px}#welcome .party-buttons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:12px 0 20px}#welcome .party-choice{background:#26221b;border:2px solid #b99545;border-radius:12px;min-height:85px;font-size:36px;font-weight:800;color:#f5e8c9;padding:8px 2px}#welcome .party-choice small{font-size:16px;margin-left:3px;color:inherit}#welcome .party-choice.party-seven{grid-column:span 2}#welcome .party-choice.chosen{background:#b99545;color:#151008;border-color:#f4d98b}#welcome #beginPhotoSelect{width:100%;min-height:64px;font-size:18px;margin-top:16px}#welcome #beginPhotoSelect:disabled{opacity:.4;cursor:not-allowed}@media(max-width:420px){#welcome .party-buttons{gap:8px}#welcome .party-choice{font-size:30px;min-height:78px}#welcome .party-choice small{font-size:13px}}#sendNow{display:block;width:100%;min-height:94px;padding:18px 12px;background:#e8bd56;color:#1b1405;border:3px solid #fff0b7;border-radius:18px;font-size:24px;font-weight:900;box-shadow:0 4px 0 #8b6923,0 0 20px rgba(232,189,86,.25)}#sendNow span{display:block;font-size:14px;font-weight:700;margin-top:7px}#cancelSend{display:block;margin:18px auto 0;background:#34302c;border:1px solid #746b5e;color:#eee;padding:12px 18px}.submit-area{margin-top:22px;padding:18px 12px;background:#211b11;border:2px solid #9c7936;border-radius:16px}.submit-hint{text-align:center;font-size:16px;font-weight:700;color:#f2d99c;margin:0 0 14px}#confirmAttendance{display:block;width:100%;min-height:70px;margin-top:20px;background:#e8bd56;color:#171207;border:2px solid #ffe8a5;border-radius:14px;font-size:21px;font-weight:900}#confirmAttendance:disabled{opacity:.55}#attendancePin{width:100%;min-height:52px;margin-top:8px;font-size:20px;letter-spacing:5px}.attendance-pin-label{display:block;margin-top:20px;color:#f2d99c;font-weight:700}.chosen-party-size{font-size:20px;font-weight:800;color:#f4d98b;margin:4px 0 16px;padding:12px;background:#252016;border-radius:10px}.table-entry-label{display:block;text-align:left;font-size:20px;font-weight:800;color:#f4d98b;margin:18px 0}.table-entry-label input{font-size:25px;min-height:62px;border:2px solid #d3ab58;text-align:center}.edit-cast{display:inline-flex;align-items:center;gap:7px;margin:8px;padding:8px;border:1px solid #705c32;border-radius:8px}.edit-cast input{width:22px;height:22px;margin:0}.staff-shortcuts{display:flex;gap:9px;flex-wrap:wrap;margin:10px 0 18px}.staff-shortcuts button{flex:1;min-width:150px;text-align:center;padding:14px 10px;border-radius:10px;font-weight:800;text-decoration:none;background:#b99545;color:#120e05}.staff-shortcuts button.shortcut-secondary{background:#29251d;color:#f4d98b;border:1px solid #b99545}.attendance-focus header{padding:12px}.attendance-focus header h1{font-size:24px}.attendance-focus #staff>h2,.attendance-focus #staff>p,.attendance-focus #staff>button,.attendance-focus #staff>#notifyResult,.attendance-focus #staff>.panel:not(#attendancePanel),.attendance-focus #staff>#requestEditor,.attendance-focus #staff>#requests,.attendance-focus #staff>h3,.attendance-focus #staff>div:not(.staff-shortcuts):not(#attendancePanel){display:none!important}.attendance-focus #attendancePanel{margin-top:8px;border:2px solid #b99545}.attendance-focus #attendancePanel h3{font-size:24px}.attendance-focus #attendancePanel #confirmAttendance{width:100%;font-size:19px;min-height:60px}.attendance-focus #attendancePanel .attendance-pin-label input{font-size:20px;min-height:55px}.special-table-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}.special-table-grid button{min-height:65px;font-size:20px;background:#29251d;color:#f4d98b;border:2px solid #b99545}.special-table-grid button.chosen,.special-cast-grid button.chosen,.special-action-grid button.chosen{background:#e8bd56;color:#171207;border-color:#fff0b7}.special-cast-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.special-cast-grid button{min-height:60px;font-size:17px;background:#29251d;color:#f4d98b;border:2px solid #b99545}.special-action-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}.special-action-grid button{min-height:66px;font-size:17px;background:#29251d;color:#f4d98b;border:2px solid #b99545}#specialActionStep{margin-top:18px;padding-top:12px;border-top:1px solid #705c32}#specialSend{width:100%;min-height:60px;font-size:18px}#specialSend:disabled{opacity:.4}.staff-mode-tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px}.staff-mode-tabs button{min-width:0;min-height:72px;font-size:17px;background:#28241b;color:#f2d99c;border:2px solid #866a31}.staff-mode-tabs button.chosen{background:#e8bd56;color:#171207}.staff-special-focus #staff>h2,.staff-special-focus #staff>p,.staff-special-focus #staff>button:not(#allStaffModeButton),.staff-special-focus #staff>.panel:not(#specialNotifyPanel):not(#inAppNotifications),.staff-special-focus #staff>#requestEditor,.staff-special-focus #staff>#requests,.staff-special-focus #staff>h3{display:none!important}.attendance-focus #staff>#allStaffModeButton{display:block!important}#allStaffModeButton{width:100%;margin-bottom:12px;background:#29251d;color:#f4d98b;border:1px solid #715a2b}.special-table-grid button{background:#161616;color:#8d826a;border-color:#453a27}.special-table-grid button:disabled{opacity:.38;cursor:not-allowed;filter:grayscale(1)}.special-table-grid button.occupied{background:#c59d42;color:#171207;border-color:#ffe29b;box-shadow:0 0 15px rgba(230,190,95,.35)}.special-table-grid button.chosen{background:#f1cf78;color:#120e05}.special-history-row{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid #55421f;padding:12px 0}.special-history-row button{white-space:nowrap}#specialHistoryPanel{margin-top:24px;border-top:1px solid #715a2b;padding-top:12px}#rankingsModeButton{width:100%;margin-bottom:12px;background:#2a2316;color:#f5d486;border:1px solid #b99545;min-height:54px}.staff-rankings-focus #staff>h2,.staff-rankings-focus #staff>p,.staff-rankings-focus #staff>button:not(#allStaffModeButton):not(#rankingsModeButton),.staff-rankings-focus #staff>.panel:not(#allRankingsPanel),.staff-rankings-focus #staff>#requestEditor,.staff-rankings-focus #staff>#requests,.staff-rankings-focus #staff>h3{display:none!important}.staff-special-focus #rankingsModeButton,.attendance-focus #rankingsModeButton{display:block!important}.rank-section{border-top:1px solid #6c5226;padding:12px 0}.rank-section h4{font-size:19px;margin:5px 0 12px}.rank-columns{display:grid;grid-template-columns:1fr 1fr;gap:12px}.rank-columns>div{background:#242017;padding:12px;border-radius:9px}.rank-row{display:flex;justify-content:space-between;gap:6px;padding:7px 0;border-bottom:1px solid #4c402a;font-size:14px}@media(max-width:390px){.rank-columns{grid-template-columns:1fr}}.rank-new-guests{padding:16px;border:1px solid #b99545;border-radius:12px;margin:16px 0}.rank-metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px}.rank-metrics>div{background:#2b2519;border-radius:9px;text-align:center;padding:16px}.rank-metrics strong{font-size:32px;color:#f1cc76;display:block}.rank-metrics span{color:#d9caa7}.rank-title{display:flex;align-items:center;justify-content:space-between;gap:8px}.rank-title h4{margin:10px 0}.rank-title>b{color:#f1cc76}#rankingMonth{width:100%}.staff-sales-focus #staff>h2,.staff-sales-focus #staff>p,.staff-sales-focus #staff>button:not(#salesModeButton):not(#allStaffModeButton),.staff-sales-focus #staff>.panel:not(#salesImportPanel),.staff-sales-focus #staff>#requestEditor,.staff-sales-focus #staff>#requests,.staff-sales-focus #staff>h3{display:none!important}.staff-sales-focus #salesModeButton{background:#f2cc75!important}#salesImportPanel input[type=file]{font-size:16px;padding:18px;background:#2a261c;border:2px dashed #d5ae53}#salesImportPanel button{min-height:50px;margin:5px 0}.sales-rank-list{display:grid;gap:8px;margin:12px 0}.sales-rank-item{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#25221c;border:1px solid #67512c;border-radius:10px;padding:12px;margin:7px 0;font-size:16px}.sales-rank-item strong{color:#e9c572;white-space:nowrap}.sales-rank-item span{flex:1;min-width:0}.sales-rank-item input{width:90px;max-width:90px;margin:0;text-align:center;font-size:19px}#salesImportPreview{font-size:15px;overflow-wrap:anywhere}#salesImportPanel{max-width:100%;overflow:hidden}.sales-check{padding:15px;border:1px solid #8e7a4b;border-radius:12px;margin:8px 0 14px;font-size:15px;line-height:1.7;background:#252117}.sales-check-error{border-color:#e8a269;background:#3b231b;color:#ffe3ca}.sales-check-ok{border-color:#8eac76;background:#1e2c20;color:#d5f4cb}#inAppNotifications{display:block!important}#inAppNoticeList button{margin-top:6px}#inAppNoticeList button[onclick^='shareInAppLine']{background:#06c755;color:white;font-weight:800;padding:12px 16px;border-radius:10px} 
+#staffDashboardNav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+#staffDashboardNav button{width:100%;margin:0;min-height:52px;font-size:15px}
+#staffDashboardNav button.chosen{background:#e8bd56;color:#15110a}
+#staff>#unifiedStaffAuth{display:block!important;padding:12px;margin:8px 0}
+#staff>#unifiedStaffAuth h3{margin:0 0 8px}
+#staff>#unifiedStaffAuth button[hidden]{display:none!important}
+#staff .staff-mode-tabs,#staff>#rankingsModeButton,#staff>#allStaffModeButton{display:none!important}
+.staff-special-focus #staff>#inAppNotifications{display:none!important}
+.staff-all-focus #staff>#specialNotifyPanel{display:none!important}
+#manualVisitPanel[hidden]{display:none!important}.staff-manual-focus #staff>:not(#staffDashboardNav):not(#unifiedStaffAuth):not(#manualVisitPanel){display:none!important}.staff-manual-focus #manualVisitPanel:not([hidden]){display:block!important}#manualPhotoCasts label{display:flex;align-items:center;gap:8px;margin:6px 0}#manualPhotoCasts input{width:auto;min-height:0}
+.pin-visible,#unifiedPinLabel{display:block;background:#211b10;border:2px solid #e6bd60;border-radius:12px;padding:14px;margin:14px 0;color:#ffe1a0;font-weight:700}.pin-visible input,#unifiedStaffPin{display:block;background:#111;border:2px solid #e6bd60;font-size:24px;letter-spacing:6px;text-align:center;min-height:54px;margin:8px 0 0}.pin-visible input::placeholder,#unifiedStaffPin::placeholder{letter-spacing:0;font-size:16px;color:#c9b995}
+.guest-entry label{display:block;margin:10px 0}.guest-entry select{display:block;width:100%;padding:12px;background:#222;color:#f5e8c9;border:1px solid #b99545;border-radius:8px;font-size:16px}.guest-checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.guest-checks label{display:flex;align-items:center;gap:6px;font-size:14px}.guest-checks input{width:22px;margin:0;accent-color:#b99545}#manualVisitPanel>label{display:block;margin:12px 0;font-weight:700}#manualVisitPanel select{max-width:100%;font-size:16px}#manualVisitPanel>label select{display:block;width:100%;padding:12px;background:#222;color:#f5e8c9;border:1px solid #b99545;border-radius:8px}#manualSave{width:100%;min-height:52px;margin:12px 0 8px}#manualGuests .guest-entry{padding:12px;margin:10px 0}#manualGuests h3{margin:0 0 10px;color:#e6c16b}.guest-photo summary{padding:12px;border:1px solid #705c32;border-radius:8px;cursor:pointer;overflow-wrap:anywhere}.guest-checks label{min-height:40px}.guest-checks input:disabled{opacity:.4}#manualVisitList p{overflow-wrap:anywhere;line-height:1.65}#manualStatus{font-size:15px;line-height:1.6}#staffDashboardNav{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;position:static!important}#staffDashboardNav button{min-height:48px;white-space:normal;line-height:1.35}#staffDashboardNav button:last-child{grid-column:1/-1}.attendance-focus #staff>#unifiedStaffAuth,.attendance-focus #staff>#staffDashboardNav{display:block!important}.attendance-focus #staff>#staffDashboardNav{display:grid!important}.staff-timer-focus #staff>:not(#staffDashboardNav):not(#unifiedStaffAuth):not(#liveSchedulePanel){display:none!important}.staff-timer-focus #liveSchedulePanel{display:block!important}.pin-authenticated #unifiedStatus{color:#9ed9ae;font-weight:700}.pin-authenticated h3{display:none}.pin-authenticated{padding:10px 14px}.pin-authenticated #unifiedLogout{font-size:12px;padding:8px}#attendanceList select{color-scheme:dark}#attendanceList select:has(option[value="true"]:checked){background:#173b2a!important;border-color:#79b88c!important}#attendanceList select:has(option[value="false"]:checked){background:#402525!important;border-color:#bc7777!important}#attendanceList select[hidden]{display:none!important}.attendance-toggle{min-width:110px;min-height:46px;background:#402525;color:#ffdada;border:1px solid #bc7777}.attendance-toggle[data-on="true"]{background:#173b2a;color:#bce9c9;border-color:#79b88c}#attendanceCount{font-weight:700;color:#e6c16b}#manualGuestSummary p{line-height:1.6;overflow-wrap:anywhere}#specialTableButtons button{min-height:70px;font-size:19px;line-height:1.3}#specialTableButtons .table-state{display:block;font-size:12px;margin-top:4px;color:inherit}#specialTableButtons button.occupied:not([style*="background"]){background:#59451f;color:#ffe6a5;border:1px solid #d5b46a}#specialTableButtons button.chosen{outline:3px solid #f6d477;outline-offset:2px}#specialTableButtons button:disabled{background:#202020;color:#aaa;opacity:1}#specialCastButtons button{min-height:48px;white-space:normal;overflow-wrap:anywhere}.live-timer-card{border:2px solid #806437;margin:10px 0}.timer-head{display:flex;align-items:center;justify-content:space-between;gap:10px}.timer-clock{font-size:clamp(28px,7vw,44px);font-variant-numeric:tabular-nums;color:#e6c16b;white-space:nowrap;text-align:right}.timer-clock small{display:block;font-size:12px;letter-spacing:0}.timer-active{border-color:#79b88c}.timer-active .timer-clock{color:#a9e0b7}.timer-urgent{border-color:#ef8880}.timer-urgent .timer-clock{color:#ff9b92}.timer-ended{border-color:#555}.timer-ended .timer-clock{color:#aaa}.live-timer-card p{margin:8px 0;line-height:1.5}#requestFilters label{display:block;font-weight:700}#requestFilters select{display:block;width:100%;padding:12px;margin:6px 0 12px;background:#222;color:#f5e8c9;border:1px solid #705c32;border-radius:8px;font-size:16px}#noticeCount{font-size:20px;font-weight:800;color:#e6c16b;margin:12px 0}#noticeUnreadOnly{width:22px;vertical-align:middle;margin:8px}.rank-row{padding:12px;border-bottom:1px solid #493b23;display:flex;justify-content:space-between;gap:10px}.rank-row b{font-size:20px;white-space:nowrap}.rank-place-1{background:#3b2e13;color:#ffe2a0;border-radius:8px}.rank-place-2{background:#292929}.rank-place-3{background:#30231c} .admin-fold{border:1px solid #705c32;border-radius:12px;padding:12px;margin:12px 0}.admin-fold summary{font-weight:700;color:#e6c16b;padding:8px;cursor:pointer}.staff-special-focus #requestFilters,.staff-rankings-focus #requestFilters,.staff-sales-focus #requestFilters{display:none!important}body #staff #unifiedStaffAuth{display:block!important;visibility:visible!important}body #staff #unifiedStaffAuth:not(.pin-authenticated) #unifiedPinLabel,body #staff #unifiedStaffAuth:not(.pin-authenticated) #unifiedStaffPin,body #staff #unifiedStaffAuth:not(.pin-authenticated) #unifiedLogin{display:block!important;visibility:visible!important;pointer-events:auto!important}#unifiedStaffPin{font-size:18px!important;min-height:48px;width:100%;box-sizing:border-box} 
+#allRankingsBoard .rank-compact-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#allRankingsBoard .rank-compact-grid .rank-section{min-width:0;border:1px solid #806737;border-radius:10px;padding:8px;margin:0;display:flex;flex-direction:column;gap:5px}
+#allRankingsBoard .rank-compact-grid .rank-title{display:block;margin:0}
+#allRankingsBoard .rank-compact-grid h4{font-size:15px;margin:0 0 4px}
+#allRankingsBoard .rank-compact-grid .rank-title b{font-size:12px}
+#allRankingsBoard .rank-compact-grid .rank-row{display:flex;gap:4px;padding:7px 4px;min-height:30px;align-items:center;font-size:12px;margin:0}
+#allRankingsBoard .rank-compact-grid .rank-row span{min-width:0;overflow-wrap:anywhere}
+#allRankingsBoard .rank-compact-grid .rank-row b{font-size:13px;white-space:nowrap}
+#allRankingsBoard .rank-detail{margin-top:auto;width:100%;font-size:12px;padding:5px;min-height:44px}
+#allRankingsBoard .rank-new-guests{padding:10px;margin:8px 0}
+#allRankingsBoard .rank-new-guests h4{margin:0 0 6px;font-size:16px}
+#allRankingsBoard .rank-metrics>div{padding:5px}
+#allRankingsBoard .rank-metrics strong{font-size:26px}
+.rank-detail-dialog{background:#191919;color:#f5e8c9;border:1px solid #b99545;border-radius:12px;width:min(90vw,480px);max-height:80dvh;overflow:auto;box-sizing:border-box;padding:16px}
+</style><style>
+/* Staff mobile layout: keep navigation in normal document flow. */
+#staffDashboardNav{position:static;top:auto;z-index:auto;background:transparent;gap:6px}
+#staffDashboardNav button{min-height:44px;padding:9px 6px;font-size:13px;border:1px solid #57441e;border-radius:8px;line-height:1.35}
+#staffDashboardNav button:last-child{grid-column:1/-1}
+#specialNotifyPanel .special-table-grid button:disabled{opacity:1;filter:none;color:#9a9284;background:#191919;border-color:#403a30}
+#liveSchedulePanel{padding:12px}
+#liveSchedulePanel h3{margin:0 0 8px;font-size:17px}
+#liveSchedulePanel p.muted{margin:8px 0;line-height:1.5}
+#liveSchedulePanel details{margin-top:12px;font-size:14px}
+#specialHistoryPanel{margin-top:16px}
+@media(max-width:600px){body.staff-entry>nav{position:static}body.staff-entry main{padding:12px}.special-table-grid{gap:8px}.special-table-grid button{min-height:54px;font-size:17px}}
+
+/* Responsive touch layout, scoped to staff screens. */
+#staff{min-width:0;overflow-wrap:anywhere}
+#staff .panel{min-width:0;box-sizing:border-box}
+#staff input:not([type=checkbox]):not([type=radio]),#staff select,#staff textarea{max-width:100%;box-sizing:border-box;font-size:16px}
+#staff button{min-height:44px;touch-action:manipulation;white-space:normal}
+#staff summary{min-height:44px;box-sizing:border-box;padding-block:12px;cursor:pointer}
+#staff #unifiedStaffAuth{scroll-margin-top:16px}
+#staff #unifiedStaffPin{min-height:52px;font-size:20px!important}
+#staff .special-table-grid,#staff #staffDashboardNav{grid-template-columns:repeat(2,minmax(0,1fr))}
+#staff .timer-head{flex-wrap:wrap}
+#staff .rank-row{flex-wrap:wrap}
+@media(min-width:390px){#staff .special-table-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:768px){#staff #staffDashboardNav{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}#staff #staffDashboardNav button{font-size:16px;min-height:56px}#staff .special-table-grid{grid-template-columns:repeat(4,minmax(0,1fr))}#staff .special-table-grid button{min-height:76px}#staff #manualGuests{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#staff #manualGuests .guest-entry{margin:0}}
+@media(max-width:767px){#staff #manualGuests{display:block}#staff .guest-entry{margin-block:10px}#staff #staffDashboardNav button{font-size:14px;min-height:48px}#staff .panel{padding:12px}#staff .timer-clock{font-size:30px}}
+</style><header><small>HOST CLUB</small><h1>PHOTO SELECT</h1><small>写真指名システム｜確定ボタン送信版 11/22</small></header><nav><button id="tab-customer" onclick="show('customer')">お客様</button><button id="tab-staff" onclick="show('staff')">スタッフ</button><button id="tab-admin" onclick="show('admin')">管理者</button></nav><main><div id="welcome" class="panel"><h2>いらっしゃいませ</h2><p class="welcome-instruction">ご来店の人数を選択してください</p><label class="table-entry-label" for="customerTable">お席の番号<select id="customerTable"><option value="">お席を選択してください</option><option value="2">2卓</option><option value="3">3卓</option><option value="4">4卓</option><option value="5">5卓</option><option value="6">6卓</option><option value="7">7卓</option><option value="8">8卓</option><option value="9">9卓</option><option value="VIP1">VIP1</option><option value="VIP2">VIP2</option><option value="VIP3">VIP3</option></select></label><p id="tableHint" class="muted">卓番号はテーブルのQRコードから自動設定されます。</p><div id="partyButtons" class="party-buttons"><button type="button" class="party-choice" data-count="1" onclick="choosePartyCount(1)">1<small>名</small></button><button type="button" class="party-choice" data-count="2" onclick="choosePartyCount(2)">2<small>名</small></button><button type="button" class="party-choice" data-count="3" onclick="choosePartyCount(3)">3<small>名</small></button><button type="button" class="party-choice" data-count="4" onclick="choosePartyCount(4)">4<small>名</small></button><button type="button" class="party-choice" data-count="5" onclick="choosePartyCount(5)">5<small>名</small></button><button type="button" class="party-choice" data-count="6" onclick="choosePartyCount(6)">6<small>名</small></button><button type="button" class="party-choice party-seven" data-count="7" onclick="choosePartyCount(7)">7<small>名以上</small></button></div><p id="partyChoiceLabel" class="muted">人数を選んでください</p><p id="sharedWelcome" class="muted">同じ卓のQRコードなら別々のスマホでも選択を共有できます。</p><button id="beginPhotoSelect" disabled onclick="startCustomer()">人数を確定して写真指名へ進む</button><p class="muted">同じお席の写真指名は、まとめて1回だけ送信します。</p></div><div id="customer" class="hide"><h2>写真指名</h2><button onclick="backToWelcome()">人数を変更する</button><div class="panel"><p id="selectedPartySize" class="chosen-party-size" aria-live="polite"></p><p id="sharedStatus" class="muted">同じ卓の指名内容を共有しています。</p><div id="guestTabs" class="row"></div><p class="muted">② 1組全体で写真指名は最大3名まで（同じキャストの重複選択は1名扱い）。③ 全員分をまとめて確定すると、LINE・タイムテーブルは1件だけ作成されます。</p></div><div id="cards" class="grid"></div><div class="panel"><div id="selection"></div><div class="submit-area"><p class="submit-hint">全員分を選び終えたら、こちらを押してください</p><button id="sendNow" onclick="submitNomination()">✓ 写真指名を確定する<span>スタッフ・LINEへまとめて送信</span></button><button id="cancelSend" class="danger" onclick="cancelSelection()">選択をやり直す</button></div><p id="sent" class="muted"></p><p class="muted">※キャスト一覧は店舗と自動同期されます。</p></div></div><div id="staff" class="hide"><nav id="staffDashboardNav" aria-label="スタッフ機能"><button type="button" data-view="special" onclick="switchStaffView('special')">送り・飲み直し</button><button type="button" data-view="all" onclick="switchStaffView('all')">受付・卓管理</button><button type="button" data-view="rankings" onclick="switchStaffView('rankings')">指名ランキング</button><button type="button" data-view="manual" onclick="switchStaffView('manual')">新規・過去実績管理</button><button type="button" data-view="timer" onclick="switchStaffView('timer')">接客タイマー</button><button type="button" data-view="attendance" onclick="switchStaffView('attendance')">出勤管理</button><button type="button" onclick="show('admin')">管理者設定</button></nav><div class="panel" id="unifiedStaffAuth"><h3>スタッフ認証</h3><label id="unifiedPinLabel">スタッフPIN<input id="unifiedStaffPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="4桁のPIN"></label><button type="button" id="unifiedLogin" onclick="unifiedStaffLogin()">認証する</button><button type="button" id="unifiedLogout" onclick="unifiedStaffLogout()" hidden>認証を解除</button><p id="unifiedStatus" class="muted" role="status">最初に1回だけ認証してください。</p></div><div class="panel" id="manualVisitPanel" hidden><h3>新規・過去実績管理</h3><p class="muted">スタッフによる代理受付・過去実績の登録と訂正。LINE自動送信なし。</p><label>営業日<input id="manualDay" type="date" onchange="loadManualVisits()"></label><button type="button" onclick="loadManualVisits()">営業日の実績を読み込む</button><div id="manualVisitList"></div><hr><h3 id="manualFormTitle">新規登録</h3><label>卓番号<select id="manualTable"></select></label><label>来店時刻（日本時間）<input id="manualTime" type="time" value="21:00"></label><label>人数<input id="manualPeople" onchange="renderManualGuests()" inputmode="numeric" type="number" min="1" max="20" value="1"></label><div id="manualGuests"></div><div class="panel" id="manualGuestSummary" aria-live="polite"></div><div hidden><label>写真指名（最大3名・なしでも可）</label><div id="manualPhotoCasts"></div><label>送り指名<select id="manualSend"></select></label><label>飲み直し<select id="manualDrink"></select></label></div><button type="button" id="manualSave" onclick="saveManualVisit()" disabled>登録確定</button><button type="button" onclick="resetManualVisit()">新規入力に戻す</button><p id="manualStatus" role="status" class="muted">サーバー接続を確認してください。</p></div><div class="panel" id="inAppNotifications" style="border:2px solid #c6a15a;background:#1d1912;margin:12px 0"><h3>🔔 CLUB KISS 注文通知</h3><p class="muted">LINE不要・新規指名と写真指名を自動受信（約5秒ごとに更新）</p><div id="staffNotifyPinControls"><label hidden style="display:none!important">通知用スタッフPIN <input id="notifyPin" type="password" inputmode="numeric" maxlength="4" placeholder="スタッフPINを入力"></label><button type="button" onclick="startInAppNotifications()">通知を受信する</button></div> <button type="button" onclick="refreshInAppNotifications()">更新</button> <a href="./notify.html" style="color:#e9c77b">通知専用アプリを開く</a><p id="inAppNoticeStatus" class="muted">PINを入力して受信を開始してください</p><div id="noticeCount" aria-live="polite"></div><label><input type="checkbox" id="noticeUnreadOnly" onchange="refreshInAppNotifications()">未確認のみ表示</label><div id="inAppNoticeList"></div></div><div class="staff-shortcuts staff-mode-tabs"><button type="button" id="specialModeButton" onclick="switchStaffView('special')">🔔 送り・飲み直し</button></div><button type="button" id="rankingsModeButton" onclick="switchStaffView('rankings')">🏆 4種類の指名ランキングを見る</button><button type="button" id="allStaffModeButton" onclick="switchStaffView('all')">その他の管理・受付履歴を表示</button><h2>指名受付</h2><p class="muted">お客様が指名を送信した時点でLINEグループに通知されます。確定時は再通知しません。</p><p id="notifyResult" class="muted"></p><button onclick="refreshRequests()">受付を更新</button><div class="panel" id="specialNotifyPanel"><h3>🔔 送り指名・飲み直し</h3><p class="muted">① 席をタップ → ② キャストをタップ → ③ 送り指名／飲み直しを選択して登録（LINE自動送信なし）</p><p id="tablePresenceNote" class="muted">席のアクセス状況を読み込み中…</p><div id="specialTableButtons" class="special-table-grid"></div><div id="specialCastStep" class="hide"><button type="button" class="danger" onclick="closeSpecialTable()">🚪 退店・席を空ける</button><h3 id="specialChosenTable"></h3><p class="muted">キャストを選択してください</p><div id="specialCastButtons" class="special-cast-grid"></div></div><div id="specialActionStep" class="hide"><h3 id="specialChosenCast"></h3><div class="special-action-grid"><button type="button" onclick="chooseSpecialKind('送り指名')">🚶 送り指名</button><button type="button" onclick="chooseSpecialKind('飲み直し')">🥂 飲み直し</button><button type="button" onclick="chooseSpecialKind('送り指名→飲み直し')">🚶→🥂 送り指名から飲み直し</button></div><label id="specialDrinkCastLabel" class="hide">飲み直し担当（送り担当と別でもOK）<select id="specialDrinkCast" onchange="renderSpecialActions()"></select></label><p id="specialChoiceSummary" class="muted"></p><label class="pin-visible">スタッフPIN（4桁）<input id="specialPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="4桁のPIN"></label><button type="button" id="specialSend" onclick="sendSpecialNotify()" disabled>✓ 登録確定</button></div><p class="muted" id="specialResult" aria-live="polite"></p><div class="panel" id="liveSchedulePanel"><h3>新規卓・接客タイマー</h3><p class="muted">予定時刻に基づく表示（実際の接客完了を記録するものではありません）。営業日18時切替。</p><button type="button" onclick="refreshRequests()">受付を更新</button><div id="liveScheduleCards" aria-live="off"></div><details ontoggle="if(this.open)loadSharedAnalysis()"><summary>キャスト別接客実績（全端末共有）</summary><p class="muted">終了済みの共有記録のみ集計。平均は接客1回あたりです。</p><input id="sharedAnalysisMonth" type="month" onchange="loadSharedAnalysis()"><button type="button" onclick="loadSharedAnalysis()">集計更新</button><div id="sharedAnalysisBoard" aria-live="polite"></div><button type="button" id="sharedExport" onclick="exportSharedHistory()" disabled>Excel用CSV出力</button><details><summary>接客詳細履歴</summary><div id="sharedHistoryBoard"></div></details></details><details><summary>旧端末内記録・獲得率（参考）</summary><p class="muted">結果確認済みの接客組数を分母に集計。全店の成績ではありません。</p><input id="localAnalysisMonth" type="month" onchange="renderLocalAnalysis()"><button type="button" onclick="renderLocalAnalysis()">集計更新</button><button type="button" onclick="exportLocalAnalysis()">記録を出力</button><div id="localAnalysisBoard"></div></details></div><div id="specialHistoryPanel"><h3>📋 送信済みの通知・変更</h3><p class="muted">送信後でも「変更する」から内容を訂正できます。送り・飲み直しの変更はLINEへ自動送信しません。</p><label hidden style="display:none!important">履歴確認用スタッフPIN<input id="specialHistoryPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="4桁のPIN"></label><button type="button" onclick="loadSpecialHistory()">送信履歴を更新</button><div id="specialHistoryList"></div></div></div><div class="panel" id="attendancePanel"><h3>本日の出勤・休み</h3><p class="muted">スタッフPINで全員の出勤状況を共有。休みはLINEの自動タイムテーブルから除外します。毎日自動でリセットされます。</p><p class="muted">出勤・休みを選択して、最後に「出勤状況を確定」を押してください。</p><div class="row"><button type="button" onclick="setAllAttendance(true)">全員出勤</button><button type="button" onclick="setAllAttendance(false)">全員休み</button></div><p id="attendanceCount" aria-live="polite"></p><div id="attendanceList"></div><label class="attendance-pin-label pin-visible">確定用スタッフPIN（4桁）<input id="attendancePin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="4桁のPINを入力"></label><button id="confirmAttendance" onclick="saveAttendance()">✓ 出勤状況を確定する</button><p id="attendanceResult" class="muted"></p></div><div class="panel" id="salesImportPanel"><div id="salesSystemCheck" class="sales-check">接続状況を確認中…</div><button type="button" onclick="checkSalesSystem()">🔄 接続・反映状況を確認</button><h3>💴 先月売上（接客順の設定）</h3><p class="muted">D-systemの表の上から売上順位1位、2位…として読み込みます。新規接客は下位から、写真指名者は最後です。金額の読み取りは不要です。</p><label hidden style="display:none!important">スタッフPIN<input id="salesPin" type="password" inputmode="numeric" maxlength="4" placeholder="4桁"></label><button type="button" onclick="loadPreviousSales()">順位を読み込む</button><div style="margin:12px 0;padding:12px;border:1px solid #8d753c;border-radius:12px"><b>📸 売上スクショから自動入力</b><p class="muted">D-systemの「名前」列を大きく写してください。金額・No列は不要です。金額は不要です。読み取り後に順位を確認して保存してください。</p><button type="button" onclick="confirmSalesImageSelection()" style="width:100%;padding:17px;font-size:18px">📸 売上画像を選択する</button><input id="salesScreenshot" type="file" accept="image/*" style="display:none" onchange="importSalesScreenshot(this.files[0]);this.value=''"><button type="button" style="width:100%;padding:17px;font-size:18px;margin-top:8px" onclick="document.getElementById('salesExcel').click()">📊 Excel・CSVを選択する</button><input id="salesExcel" type="file" style="display:none" onchange="importSalesExcel(this.files[0]);this.value=''"><p id="salesImportStatus" class="muted"></p><div id="salesImportPreview"></div></div><div id="previousSalesFields"></div><button type="button" onclick="fillMissingSalesRanks()">空欄を自動補完</button><button type="button" onclick="savePreviousSales()">売上順位を保存</button><p id="previousSalesStatus" class="muted"></p></div><div class="panel"><h3>自動タイムテーブル</h3><p class="muted">全体60分以内・送信から最短3分後開始。写真指名は最後に1人ずつ、その他は先月売上の低い順で最大2人組。全枠の持ち時間は一律（60分以内に収まる整数分）です。既存の受付は作成時の時間配分のまま表示されます。</p><button onclick="refreshRequests()">最新のタイムテーブルを表示</button><div id="scheduleTable"></div><div id="scheduleEditor"></div><p id="scheduleEditResult" class="muted"></p></div><div class="panel"><h3>接客状況一覧</h3><div id="floorBoard"></div></div><div class="panel"><h3>🪑 席情報管理</h3><p class="muted">席の追加・名称変更・削除と、本日の着席状況・人数・担当キャスト・メモを管理できます。席番号の変更はQRコードの作り直しが必要です。</p><label hidden style="display:none!important">管理用スタッフPIN<input id="seatPin" type="password" inputmode="numeric" maxlength="4" placeholder="4桁"></label><button onclick="loadSeatManager()">席情報を読み込む</button><div id="seatManager"></div><p id="seatResult" class="muted"></p></div><div class="panel" id="allRankingsPanel"><h3>🏆 指名ランキング</h3><p class="muted">送り指名・飲み直し・写真指名・新規指名の4種類を表示。変更済み通知は最新の内容のみ集計します。</p><label>集計する月<select id="rankingMonth" onchange="loadAllRankings()"><option value="">今月</option></select></label><button type="button" onclick="loadAllRankings()">ランキングを更新</button><div id="allRankingsBoard"></div></div><h3>指名受付履歴</h3><div id="requestFilters" class="panel"><label>営業日<input id="requestFilterDay" type="date" onchange="render()"></label><label>卓番号<select id="requestFilterTable" onchange="render()"><option value="">全卓</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>VIP1</option><option>VIP2</option><option>VIP3</option></select></label><label>キャスト名・お客様名<input id="requestFilterName" type="search" placeholder="名前で検索" oninput="render()"></label><button type="button" onclick="clearRequestFilters()">絞り込み解除</button></div><div id="requestEditor"></div><div id="requests"></div><button onclick="location.href='./'">お客様用ページを開く</button></div><div id="admin" class="hide"><h2>管理者</h2><div id="adminLogin"><p>管理者用の暗証番号を入力</p><input type="password" id="pin" placeholder="暗証番号"><button onclick="login()">ログイン</button><p class="muted">初回の暗証番号は 5678。これは端末内だけの簡易ロックです。</p></div><div id="adminContent" class="hide"><h3>📋 出欠確認・売上管理</h3><div id="adminOperationalPanels"></div><details class="admin-fold"><summary>キャスト新規登録・公開設定</summary><p class="muted">キャストの役職区分とNo.も変更できます。売上を入力すると上位3名は自動でNo.1〜3になります。手動変更後は「お客様へ公開」を押してください。</p><label hidden style="display:none!important">同期用スタッフPIN<input id="publishPin" type="password" inputmode="numeric" maxlength="4" placeholder="スタッフPIN"></label><button onclick="saveAndPublishAllCasts()" style="width:100%;min-height:62px;font-size:19px;background:#e8bd56">✓ 全員の名前・役職・No.を一括保存して公開</button><p class="muted">全員分を編集後、このボタンで一度に保存・公開できます。</p><button onclick="publishCasts()">現在の登録内容を再公開</button><p id="publishResult" class="muted"></p><input id="name" placeholder="キャスト名"><textarea id="bio" placeholder="自己紹介"></textarea><label>写真を選択（複数可）<input id="photoInput" type="file" accept="image/*" multiple><small>1人につき最大10枚。自動で写真を軽量化します。</small></label><button onclick="addCast()">登録</button><p><a href="./customer-admin.html" style="display:block;padding:14px;border:1px solid #b99545;border-radius:8px;color:#e6c16b;text-align:center">顧客管理・来店履歴・リピート率</a></p></details><details class="admin-fold" open><summary>登録済みキャストの編集</summary><div id="castAdmin"></div></details><details class="admin-fold"><summary>確定指名ランキング</summary><div id="ranking"></div></details><button onclick="logout()">管理画面を閉じる</button></div></div></main><script>
+const API='https://clubkiss-line-notify.kurousagiseira.workers.dev';const KEY='photo_select_demo_v1';let remoteCasts=[];let remoteLoaded=false;let remoteRequests=[];let attendance={};let attendanceDate='';let sharedMode=false;let db;try{db=JSON.parse(localStorage.getItem(KEY)||'{"casts":[],"requests":[]}');if(!db||!Array.isArray(db.casts)||!Array.isArray(db.requests))throw Error('保存データの形式が不正です')}catch(e){db={casts:[],requests:[]};document.getElementById('sent').textContent='保存データを読み込めませんでした。元のデータは削除していません：'+e.message;}const allowedTables=['2','3','4','5','6','7','8','9','VIP1','VIP2','VIP3'];const qrTable=new URLSearchParams(location.search).get('table');let tableNumber=allowedTables.includes(qrTable)?qrTable:'';let sharedRevision=0;let sharedPollBusy=false;let welcomeCount=0;let started=false;let selected=[];let partySize=1;let guestIndex=0;let guestSelections=[[]];let sendTimer=null;let sending=false;let unlocked=false;function save(){localStorage.setItem(KEY,JSON.stringify(db))}function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function show(p){if(document.body.classList.contains('customer-entry')&&p!=='customer')return;if(document.body.classList.contains('staff-entry')&&p==='customer'){location.href='./';return}['customer','staff','admin'].forEach(x=>{document.getElementById(x).classList.toggle('hide',x!=='customer'&&x!==p||x==='customer'&&(!started||p!=='customer'));document.getElementById('tab-'+x).classList.toggle('active',x===p)});document.getElementById('welcome').classList.toggle('hide',p!=='customer'||started);render();if(p==='staff'){renderSpecialCasts();loadCasts();loadAttendance();if(staffPinCache)refreshRequests()}if(p==='customer')loadCasts();if(p==='admin')loadCasts()}
+function moveAdminPanels(){const host=document.getElementById('adminOperationalPanels');if(host)host.innerHTML='<button type="button" onclick="show(\'staff\');switchStaffView(\'attendance\')">出勤管理</button> <button type="button" onclick="show(\'staff\');switchStaffView(\'sales\')">売上順位設定</button>';}
+function switchStaffView(view){const mode=['special','attendance','all','rankings','sales','manual','timer'].includes(view)?view:'special';document.body.classList.remove('attendance-focus','staff-special-focus','staff-rankings-focus','staff-all-focus','staff-sales-focus','staff-manual-focus','staff-timer-focus');document.body.classList.add(mode==='timer'?'staff-timer-focus':mode==='manual'?'staff-manual-focus':mode==='attendance'?'attendance-focus':mode==='special'?'staff-special-focus':mode==='rankings'?'staff-rankings-focus':mode==='sales'?'staff-sales-focus':'staff-all-focus');document.getElementById('specialModeButton').classList.toggle('chosen',mode==='special');const more=document.getElementById('allStaffModeButton');more.textContent=mode==='all'?'送り・飲み直し画面に戻る':'その他の管理・受付履歴を表示';more.onclick=()=>switchStaffView(mode==='all'?'special':'all');history.replaceState(null,'',location.pathname+(mode==='attendance'?'?view=attendance':mode==='all'?'?view=all':mode==='rankings'?'?view=rankings':mode==='sales'?'?view=sales':mode==='timer'?'?view=timer':mode==='manual'?'?view=manual':''));document.getElementById('manualVisitPanel').hidden=mode!=='manual';if(mode==='manual')openManualVisits();if(mode==='special')refreshTablePresence();if(mode==='timer')refreshRequests();if(mode==='sales'){loadCasts().then(()=>showSalesRankFields());checkSalesSystem();}if(mode==='rankings'&&staffPinCache)loadAllRankings();document.querySelectorAll('#staffDashboardNav [data-view]').forEach(b=>b.classList.toggle('chosen',b.dataset.view===mode));}let inAppNotifyPin=sessionStorage.getItem('kiss_staff_notify_pin')||'',inAppNotifyLastSeen=0,inAppNotifyInitialized=false,inAppItems=[];function groupedScheduleLines(schedule){const groups=[];for(const r of schedule||[]){const start=String(r.start||''),end=String(r.end||'');const last=groups[groups.length-1];if(last&&last.start===start&&last.end===end){last.names.push(r.name||'')}else{groups.push({start,end,names:[r.name||'']})}}return groups.map(g=>g.start+'〜'+g.end+' '+g.names.join('・'))}function guestNameLabel(x){return Array.isArray(x.guestNames)&&x.guestNames.some(Boolean)?x.guestNames.map(n=>n||'未入力').join('・'):'未入力'}function inAppOrderText(x){return ['🔔 CLUB KISS '+x.type,'【卓番号】'+x.table+'卓',...(x.type==='写真指名'?['【お客様名】'+guestNameLabel(x)]:[]),'【'+(x.type==='新規指名'?'新規指名キャスト':'写真指名キャスト')+'】'+(x.castName||''),...(x.partySize?['【人数】'+x.partySize+'名']:[]),...(x.plan?['【プラン】'+x.plan,'【サービス】'+x.can+' × '+x.quantity+'本']:[]),...(x.schedule?.length?['【タイムテーブル】',...groupedScheduleLines(x.schedule)]:[]),'【受付日時】'+new Date(x.time).toLocaleString('ja-JP')].join('\n')}async function copyInAppOrder(id){const x=inAppItems.find(v=>v.id===id);if(!x)return;const t=inAppOrderText(x);try{await navigator.clipboard.writeText(t);alert('注文内容をコピーしました')}catch(e){prompt('こちらをコピーしてください',t)}}function shareInAppLine(id){const x=inAppItems.find(v=>v.id===id);if(!x)return;const url='https://line.me/R/share?text='+encodeURIComponent(inAppOrderText(x));location.href=url}
+function startInAppNotifications(){const pin=document.getElementById('notifyPin').value.trim()||inAppNotifyPin;if(!(/^[0-9]{4}$/.test(pin)||pin==='firebase-session'&&window.kissFirebaseAuth?.currentUser))return alert('スタッフ認証をしてください');inAppNotifyPin=pin;refreshInAppNotifications()}
+async function refreshInAppNotifications(){const status=document.getElementById('inAppNoticeStatus');if(!inAppNotifyPin){status.textContent='PINを入力して「通知を受信する」を押してください';return}try{const d=await callApi('/photo/notifications',{pin:inAppNotifyPin});const items=d.notifications||[];if(inAppNotifyPin!=='firebase-session')sessionStorage.setItem('kiss_staff_notify_pin',inAppNotifyPin);document.getElementById('notifyPin').value='';document.getElementById('staffNotifyPinControls').hidden=true;inAppItems=items;document.getElementById('noticeCount').textContent='未確認 '+items.filter(x=>!x.ackAt).length+'件 ／ 全 '+items.length+'件';const newest=Math.max(0,...items.map(x=>x.time||0));if(inAppNotifyInitialized&&newest>inAppNotifyLastSeen&&items.some(x=>x.time>inAppNotifyLastSeen&&!x.ackAt)){status.textContent='🔔 新しい注文が届きました！';if(navigator.vibrate)navigator.vibrate([200,100,200])}else status.textContent='✓ 受信中・'+new Date().toLocaleTimeString('ja-JP');inAppNotifyLastSeen=Math.max(inAppNotifyLastSeen,newest);inAppNotifyInitialized=true;const host=document.getElementById('inAppNoticeList');const visible=items.filter(x=>!document.getElementById('noticeUnreadOnly').checked||!x.ackAt).sort((a,b)=>Number(!!a.ackAt)-Number(!!b.ackAt)||Number(b.time)-Number(a.time));host.innerHTML=visible.length?visible.slice(0,40).map(x=>'<div style="border:1px solid #826b3b;border-radius:12px;padding:12px;margin:10px 0;background:'+(x.ackAt?'#242424':'#40301a')+'"><b>'+(x.ackAt?'✓ 確認済み':'🔴 未確認')+'｜'+esc(x.type)+'｜'+esc(x.table)+'卓</b><p>指名：'+esc(x.castName||'')+'</p>'+(x.type==='写真指名'?'<p>お客様名：'+esc(guestNameLabel(x))+'</p>':'')+(x.plan?'<p>'+esc(x.plan)+'／'+esc(x.can)+' × '+Number(x.quantity||1)+'本</p>':'')+(x.partySize?'<p>'+Number(x.partySize)+'名</p>':'')+'<small>'+new Date(x.time).toLocaleString('ja-JP')+'</small>'+'<p><button type="button" data-id="'+esc(x.id)+'" onclick="copyInAppOrder(this.dataset.id)">📋 内容をコピー</button> <button type="button" data-id="'+esc(x.id)+'" onclick="shareInAppLine(this.dataset.id)">🟢 LINEグループに共有</button></p>'+(x.ackAt?'':'<p><button type="button" data-notify-id="'+esc(x.id)+'" onclick="ackInAppNotification(this.dataset.notifyId)">確認済みにする</button></p>')+'<p><button type="button" class="danger" data-delete-id="'+esc(x.id)+'" onclick="deleteInAppNotification(this.dataset.deleteId)">🗑 この通知を削除</button></p></div>').join(''):'<p class="muted">まだ注文はありません</p>'}catch(e){status.textContent='受信エラー：'+e.message}}
+async function deleteInAppNotification(id){if(!confirm('この通知を完全に削除しますか？\n削除後は元に戻せません。'))return;try{await callApi('/photo/notifications',{pin:inAppNotifyPin,action:'delete',id});await refreshInAppNotifications()}catch(e){alert('削除できませんでした：'+e.message)}}
+async function ackInAppNotification(id){try{await callApi('/photo/notifications',{pin:inAppNotifyPin,action:'ack',id});await refreshInAppNotifications()}catch(e){alert(e.message)}}
+function initStaffView(){moveAdminPanels();const v=new URLSearchParams(location.search).get('view');switchStaffView(v==='attendance'?'attendance':v==='all'?'all':v==='rankings'?'rankings':v==='sales'?'sales':v==='timer'?'timer':v==='manual'?'manual':'special')}async function pingTablePresence(){if(!tableNumber||document.hidden)return;try{await fetch(API+'/photo/table-status',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({table:tableNumber})})}catch(e){}}function initQrTable(){if(tableNumber){const input=document.getElementById('customerTable');input.value=tableNumber;document.getElementById('tableHint').textContent='✓ '+tableNumber+' のお席ですね。人数を選択してください。';input.disabled=true}}function choosePartyCount(n){if(sending)return;if(n===7){const entered=prompt('7名以上の場合、実際の人数を入力してください（7〜20名）',String(welcomeCount>=7?welcomeCount:7));if(entered===null)return;n=Number(entered)}if(!Number.isInteger(n)||n<1||n>20)return alert('人数は1〜20名で入力してください');welcomeCount=n;document.querySelectorAll('#partyButtons .party-choice').forEach(b=>b.classList.toggle('chosen',Number(b.dataset.count)===(n>=7?7:n)));document.getElementById('partyChoiceLabel').textContent=n+'名を選択中';document.getElementById('beginPhotoSelect').disabled=false}
+async function startCustomer(){
+ const input=document.getElementById('customerTable'),t=input.value;if(!allowedTables.includes(t))return alert('お席を選択してください');tableNumber=t;
+ try{
+  const check=await fetch(API+'/photo/shared?table='+encodeURIComponent(t),{cache:'no-store'}),data=await check.json();
+  if(!check.ok)throw Error(data.error||'共有状況を確認できません');
+  let state=data.state;
+  if(!state){if(!welcomeCount)return alert('最初のお客様は人数を選択してください');const created=await callApi('/photo/shared',{action:'init',table:t,partySize:welcomeCount});state=created.state}
+  applySharedState(state);started=true;show('customer');document.getElementById('sharedStatus').textContent='✓ '+t+' の指名を共有中（'+state.partySize+'名）';
+ }catch(e){alert('共有画面を開けません：'+e.message)}
+}
+function applySharedState(state){
+ if(!state||state.table!==tableNumber)return;
+ sharedRevision=state.revision;partySize=state.partySize;
+ guestSelections=state.guestSelections.map(ids=>ids.map(String));guestIndex=Math.min(guestIndex,partySize-1);
+ selected=guestSelections[guestIndex];welcomeCount=partySize;render();
+}
+async function syncSharedState(){
+ if(!started||!tableNumber||sharedPollBusy||sending)return;
+ sharedPollBusy=true;
+ try{
+  const response=await fetch(API+'/photo/shared?table='+encodeURIComponent(tableNumber),{cache:'no-store'}),data=await response.json();
+  if(data.completed){started=false;show('customer');document.getElementById('sharedWelcome').textContent='✓ この卓の写真指名は受付済みです';return}
+  if(response.ok&&data.state&&data.state.revision!==sharedRevision){applySharedState(data.state);document.getElementById('sharedStatus').textContent='✓ ほかのスマホの選択を反映しました'}
+ }catch(e){document.getElementById('sharedStatus').textContent='通信が不安定です。再接続しています'}
+ finally{sharedPollBusy=false}
+}
+async function updateSharedSelection(index,ids){
+ try{
+  const data=await callApi('/photo/shared',{action:'select',table:tableNumber,index,ids,revision:sharedRevision});
+  applySharedState(data.state);document.getElementById('sharedStatus').textContent='✓ 同じ卓のスマホに選択を共有しました';
+ }catch(e){
+  await syncSharedState();alert('選択を保存できませんでした：'+e.message);
+ }
+}
+function backToWelcome(){if(sending)return;started=false;choosePartyCount(partySize);show('customer')}
+function sortPhotoCasts(casts){
+ return casts.slice().sort((a,b)=>{
+  const an=Number(a.displayNo),bn=Number(b.displayNo);
+  const ar=an>=1&&an<=3?an:(a.role==='officer'?4:5);
+  const br=bn>=1&&bn<=3?bn:(b.role==='officer'?4:5);
+  if(ar!==br)return ar-br;
+  return 0;
+ });
+}
+function render(){const partyLabel=document.getElementById('selectedPartySize');if(partyLabel)partyLabel.textContent='卓番号：'+(tableNumber||'未入力')+' ／ ご来店人数：'+partySize+'名';document.getElementById('cards').innerHTML=sortPhotoCasts((remoteLoaded?remoteCasts:db.casts).filter(c=>c.active!==false&&attendance[String(c.id)]!==false)).map(c=>'<div class="card '+(selected.includes(String(c.id))?'selected':'')+'"><div class="photo-strip">'+((c.photos?.length?c.photos:(c.photo?[c.photo]:[])).map(p=>'<img src="'+p+'" loading="lazy">').join('')||'<div class="photo">👤</div>')+'</div><div class="photo-count">'+((c.photos?.length||(c.photo?1:0))?'写真 '+(c.photos?.length||1)+'枚 ・ 左右にスワイプ':'写真未登録')+'</div><div class="info"><b>'+esc(c.name)+'</b><p>'+esc(c.bio)+'</p><button onclick="toggle(\''+String(c.id).replace(/'/g,'')+'\')">'+(selected.includes(String(c.id))?'✓ 選択中':'この人を選ぶ')+'</button></div></div>').join('')||'<p>キャストがまだ登録されていません。管理者画面から登録してください。</p>';document.getElementById('selection').textContent=(guestIndex+1)+'人目の選択：'+selected.length+'名 ／ '+partySize+'名席（組全体 '+new Set(guestSelections.flat()).size+'/3名）';renderGuests();document.getElementById('requests').innerHTML=(remoteRequests.length||sharedMode?remoteRequests:db.requests).filter(matchesRequestFilter).slice().reverse().map(r=>'<div class="panel"><b>'+new Date(r.time).toLocaleString('ja-JP')+'　'+esc(r.table?r.table+'・':'')+(r.partySize||1)+'名席</b><p>お客様名：'+esc(guestNameLabel(r))+'</p><p>'+(r.names||r.ids.map(id=>db.casts.find(c=>c.id===id)?.name||'削除済み')).map(esc).join('・')+'</p><p>状態：'+(r.status==='pending'?'確認待ち':r.status==='done'?'確定':'取消')+'</p>'+(r.status!=='cancel'?'<button data-id="'+esc(r.id)+'" onclick="openRequestEdit(this.dataset.id)">受付内容を修正</button> ':'')+(r.status==='pending'?'<button onclick="changeStatus(\''+r.id+'\',\'done\')">確定</button> <button class="danger" onclick="changeStatus(\''+r.id+'\',\'cancel\')">取消</button>':'')+'</div>').join('')||'<p>受付はまだありません。</p>';if(unlocked){const casts=remoteLoaded?remoteCasts:db.casts;document.getElementById('castAdmin').innerHTML=casts.map(c=>'<div class="panel"><b>'+esc(c.name)+'</b><label>表示No.（自動／手動）<select data-cast-no="'+esc(c.id)+'"><option value="" '+(c.noOverride==null?'selected':'')+'>先月売上から自動</option><option value="1" '+(c.noOverride===1?'selected':'')+'>No.1</option><option value="2" '+(c.noOverride===2?'selected':'')+'>No.2</option><option value="3" '+(c.noOverride===3?'selected':'')+'>No.3</option><option value="0" '+(c.noOverride===0?'selected':'')+'>No.表示なし</option></select></label><label>区分<select data-cast-role="'+esc(c.id)+'"><option value="general" '+(c.role!=='officer'?'selected':'')+'>一般キャスト</option><option value="officer" '+(c.role==='officer'?'selected':'')+'>役職者</option></select></label><label>キャスト名<input data-cast-name="'+esc(c.id)+'" value="'+esc(c.name)+'"></label><label>誕生日（年の入力不要）<div style="display:flex;gap:10px;align-items:center"><select data-cast-birth-month="'+esc(c.id)+'"><option value="">月</option>'+Array.from({length:12},(_,i)=>'<option value="'+String(i+1).padStart(2,'0')+'" '+(String(c.birthday||'').slice(-5,-3)===String(i+1).padStart(2,'0')?'selected':'')+'>'+(i+1)+'月</option>').join('')+'</select><select data-cast-birth-day="'+esc(c.id)+'"><option value="">日</option>'+Array.from({length:31},(_,i)=>'<option value="'+String(i+1).padStart(2,'0')+'" '+(String(c.birthday||'').slice(-2)===String(i+1).padStart(2,'0')?'selected':'')+'>'+(i+1)+'日</option>').join('')+'</select></div></label><label>紹介文<textarea data-cast-bio="'+esc(c.id)+'">'+esc(c.bio||'')+'</textarea></label><button data-id="'+esc(c.id)+'" onclick="saveCastDetails(this.dataset.id)">この人を仮保存</button><div class="thumbs">'+(c.photos?.length?c.photos:(c.photo?[c.photo]:[])).map((p,i)=>'<div><img src="'+p+'"><button class="danger" data-id="'+esc(c.id)+'" data-index="'+i+'" onclick="removePhoto(this.dataset.id,Number(this.dataset.index))">写真削除</button></div>').join('')+'</div><label>写真を追加<input type="file" accept="image/*" multiple data-id="'+esc(c.id)+'" onchange="addPhotos(this.dataset.id,this)"></label><button data-id="'+esc(c.id)+'" onclick="toggleActive(this.dataset.id)">'+(c.active!==false?'非表示にする':'表示する')+'</button> <button class="danger" data-id="'+esc(c.id)+'" onclick="deleteCast(this.dataset.id)">削除</button></div>').join('')||'<p>登録済みキャストがありません。</p>';let scores=casts.map(c=>({name:c.name,n:db.requests.filter(r=>r.status==='done'&&r.ids.map(String).includes(String(c.id))).length})).sort((a,b)=>b.n-a.n);document.getElementById('ranking').innerHTML=scores.map((s,i)=>'<p>'+(i+1)+'位 '+esc(s.name)+'：'+s.n+'件</p>').join('')||'<p>データなし</p>'}}function setPartySize(value){if(sending)return;const n=Number(value);if(!Number.isInteger(n)||n<1||n>20)return;partySize=n;guestSelections=Array.from({length:n},(_,i)=>guestSelections[i]||[]);guestIndex=Math.min(guestIndex,n-1);selected=guestSelections[guestIndex];render();document.getElementById('sent').textContent='同じ席の'+n+'名分をまとめて送信します。'}
+function chooseGuest(index){if(sending)return;guestIndex=index;selected=guestSelections[index];render()}
+function renderGuests(){const el=document.getElementById('guestTabs');if(!el)return;el.innerHTML=guestSelections.map((ids,i)=>'<button style="background:'+(i===guestIndex?'#b99545':'#333')+';color:'+(i===guestIndex?'#120e05':'white')+'" onclick="chooseGuest('+i+')">'+(i+1)+'人目（'+ids.length+'名）</button>').join('')}
+async function cancelSelection(){if(sending)return;if(!confirm('現在選んでいる方の指名を取り消しますか？'))return;await updateSharedSelection(guestIndex,[])}
+async function toggle(id){
+ if(sending)return;id=String(id);if(attendance[id]===false)return alert('本日お休みのキャストです');
+ const next=selected.includes(id)?selected.filter(x=>x!==id):[...selected,id];
+ if(next.length>3)return alert('1人最大3名までです');
+ await updateSharedSelection(guestIndex,next);
+}
+async function submitNomination(){
+ if(sending)return;await syncSharedState();
+ const groups=guestSelections.map(ids=>[...ids]);
+ if(groups.some(ids=>ids.length===0))return alert('全員分の指名を選んでください。指名しない方がいる場合はスタッフにご相談ください。');
+ if(new Set(groups.flat()).size>3)return alert('同じ卓で指名できるキャストは最大3名です');
+ const out=document.getElementById('sent');if(!sharedMode){out.textContent='店舗との接続待ちです';return}
+ const ids=[...new Set(groups.flat())];if(ids.some(id=>attendance[id]===false))return alert('お休みのキャストが含まれています');
+ if(!confirm(tableNumber+'・'+partySize+'名席の指名を1件にまとめて送信しますか？'))return;
+ sending=true;out.textContent='送信中…';
+ try{await callApi('/photo/submit',{ids,partySize,guestSelections:groups,table:tableNumber,revision:sharedRevision});started=false;show('customer');out.textContent='✓ '+tableNumber+'の写真指名を送信しました'}
+ catch(e){out.textContent='送信失敗：'+e.message}
+ finally{sending=false}
+}
+let confirming=false;
+async function callApi(path,body){if(!navigator.onLine)throw Error('オフラインです。接続を確認してください');if(body?.pin==='firebase-session'||(window.kissVerifiedFirebaseUid&&window.kissFirebaseAuth?.currentUser?.uid===window.kissVerifiedFirebaseUid&&body&&Object.prototype.hasOwnProperty.call(body,'pin')&&!/^\d{4}$/.test(String(body.pin||'')))){const user=window.kissFirebaseAuth?.currentUser;if(!user)throw Error('共通ログインが切れました');body={...body,pin:'',idToken:await user.getIdToken()}}const res=await fetch(API+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});let data;try{data=await res.json()}catch(e){throw Error('サーバー応答エラー（HTTP '+res.status+'）')}if(!res.ok)throw Error(data.error||'通信エラー（HTTP '+res.status+'）');return data}
+async function loadCasts(){try{const res=await fetch(API+'/photo/casts',{cache:'no-store'});if(!res.ok)throw Error('通信エラー');const data=await res.json();remoteCasts=Array.isArray(data.casts)?data.casts:[];remoteLoaded=true;attendance=data.attendance||{};attendanceDate=data.date||'';guestSelections=guestSelections.map(ids=>ids.filter(id=>attendance[String(id)]!==false));selected=guestSelections[guestIndex];sharedMode=true;renderAttendance();renderSpecialCasts();render();if(!remoteCasts.length&&db.casts.length)document.getElementById('sent').textContent='公開キャストが0名です。管理者画面から登録してください。'}catch(e){document.getElementById('sent').textContent='店舗との接続に失敗しました。再読み込みしてください：'+e.message}}
+function collectCastEdits(){return (remoteLoaded?remoteCasts:db.casts).map(c=>{const id=CSS.escape(String(c.id));const nameEl=document.querySelector('[data-cast-name="'+id+'"]'),bioEl=document.querySelector('[data-cast-bio="'+id+'"]'),roleEl=document.querySelector('[data-cast-role="'+id+'"]'),noEl=document.querySelector('[data-cast-no="'+id+'"]');const name=(nameEl?nameEl.value:c.name).trim();if(!name)throw Error('名前が空欄のキャストがいます');return {...c,name,bio:bioEl?bioEl.value:c.bio,role:roleEl?.value==='officer'?'officer':'general',noOverride:noEl?(noEl.value===''?null:Number(noEl.value)):c.noOverride}})}
+async function saveAndPublishAllCasts(){const out=document.getElementById('publishResult'),pin=document.getElementById('publishPin').value.trim()||staffPinCache;if(!( /^\d{4}$/.test(pin)||pin==='firebase-session'&&window.kissFirebaseAuth?.currentUser)){out.textContent='スタッフPINを4桁入力してください';return}let casts;try{casts=collectCastEdits()}catch(e){out.textContent=e.message;return}if(!casts.length){out.textContent='キャストが登録されていません';return}if(!confirm(casts.length+'名を一括保存して公開しますか？'))return;out.textContent='一括保存・公開中…';try{const data=await callApi('/photo/publish',{pin,casts:casts.map(c=>({...c,photos:c.photos?.length?c.photos:(c.photo?[c.photo]:[])}))});remoteCasts=casts;remoteLoaded=true;out.textContent='✓ '+data.count+'名を保存・公開しました';await loadCasts();out.textContent='✓ '+data.count+'名を保存・公開しました（お客様画面に反映済み）'}catch(e){out.textContent='保存・公開に失敗しました：'+e.message}}
+async function publishCasts(){const pin=document.getElementById('publishPin').value.trim()||staffPinCache,out=document.getElementById('publishResult');if(!( /^\d{4}$/.test(pin)||pin==='firebase-session'&&window.kissFirebaseAuth?.currentUser))return alert('スタッフPINを入力してください');const current=remoteLoaded?remoteCasts:db.casts;if(!current.length){out.textContent='登録キャストがありません';return}if(!confirm('登録キャスト'+current.length+'名をお客様全員に公開しますか？'))return;out.textContent='公開中…';try{const casts=current.map(c=>({...c,photos:c.photos?.length?c.photos:(c.photo?[c.photo]:[])}));const data=await callApi('/photo/publish',{pin,casts});out.textContent=data.count+'名を公開しました';loadCasts()}catch(e){out.textContent='公開できません：'+e.message}}
+function initScheduleTime(){const el=document.getElementById('scheduleStart');if(!el.value){const d=new Date();d.setMinutes(Math.ceil(d.getMinutes()/5)*5,0,0);el.value=d.toTimeString().slice(0,5)}}
+
+function liveBusinessDay(ms){return new Date(ms-18*3600000).toLocaleDateString('sv-SE',{timeZone:'Asia/Tokyo'})}
+function liveSlotTime(value,base){const m=/^(\d{1,2}):(\d{2})$/.exec(String(value||''));if(!m||+m[1]>47||+m[2]>59)return NaN;const day=liveBusinessDay(base);const midnight=Date.parse(day+'T00:00:00+09:00');const h=+m[1];return midnight+(h<18?h+24:h)*3600000+(+m[2])*60000}
+
+// Local pilot only: never treat these records as shared server data.
+const liveLogKey='kiss_actual_service_v1';
+function readLiveLog(){try{const x=JSON.parse(localStorage.getItem(liveLogKey)||'[]');return Array.isArray(x)?x:[]}catch(e){return []}}
+function writeLiveLog(rows){try{localStorage.setItem(liveLogKey,JSON.stringify(rows));return true}catch(e){alert('接客記録を保存できませんでした');return false}}
+let sharedOutcomes=[],sharedServiceRows=[],sharedServiceReady=false,sharedServiceBusy=false,sharedServiceSeq=0;
+async function syncServiceLogs(pin){
+ if(sharedServiceBusy)return;
+ const seq=++sharedServiceSeq;
+ try{const d=await callApi('/photo/service-log',{pin,action:'list'});if(seq!==sharedServiceSeq||sharedServiceBusy)return;if(d.ok!==true||!Array.isArray(d.rows))throw Error('共有API未対応');sharedServiceRows=d.rows;sharedOutcomes=Array.isArray(d.outcomes)?d.outcomes:[];sharedServiceReady=true}catch(e){if(seq===sharedServiceSeq)sharedServiceReady=false}
+}
+async function recordLiveService(button){
+ if(sharedServiceBusy)return;
+ const pin=staffPinCache||getStaffPin();if(!pin)return;
+ if(!sharedServiceReady)return alert('共有接客記録に接続できません。受付を更新してください。');
+ sharedServiceBusy=true;++sharedServiceSeq;button.disabled=true;
+ try{const d=await callApi('/photo/service-log',{pin,action:button.dataset.action,request:button.dataset.request,name:button.dataset.cast});if(d.ok!==true||!Array.isArray(d.rows))throw Error('保存結果を確認できません');sharedServiceRows=d.rows;sharedOutcomes=Array.isArray(d.outcomes)?d.outcomes:[];renderLiveSchedule()}catch(e){alert('接客記録：'+e.message)}finally{sharedServiceBusy=false;button.disabled=false;await syncServiceLogs(pin);renderLiveSchedule()}
+}
+function liveServiceControls(r){
+ const id=String(r.id),rows=sharedServiceRows.filter(x=>x.request===id);
+ const names=[...new Set([...(r.schedule||[]).flatMap(x=>String(x.name||'').split(/[・、＋+＆&]/).map(n=>n.trim()).filter(Boolean)),...rows.map(x=>x.name)])];
+ return '<details data-live-details="'+esc(id)+'"><summary>実際の接客を記録（'+(sharedServiceReady?'端末間共有':'共有未接続')+'）</summary>'+names.map(name=>{
+ const active=rows.some(x=>x.name===name&&!x.end),count=rows.filter(x=>x.name===name&&x.end).length;
+ return '<div style="display:flex;align-items:center;gap:8px;margin:6px 0"><span style="flex:1">'+esc(name)+' ／ '+(active?'接客中':count?'終了 '+count+'回':'未記録')+'</span><button type="button" data-request="'+esc(id)+'" data-cast="'+esc(name)+'" data-action="'+(active?'end':'start')+'" onclick="recordLiveService(this)" '+(!sharedServiceReady||sharedServiceBusy?'disabled':'')+'>'+(active?'終了':'開始')+'</button></div>';
+ }).join('')+visitOutcomeControls(r,names)+'</details>';
+}
+
+const liveOutcomeKey='kiss_visit_outcomes_v1';
+function readVisitOutcomes(){try{return JSON.parse(localStorage.getItem(liveOutcomeKey)||'{}')||{}}catch(e){return {}}}
+async function saveVisitOutcome(button){
+ const pin=staffPinCache||getStaffPin();if(!pin)return;
+ const box=button.closest('details'),send=box.querySelector('[data-outcome-send]').value,drink=box.querySelector('[data-outcome-drink]').value;
+ if(!send||!drink)return alert('送り・飲み直しの結果を両方選択してください');
+ if(!confirm('この組の共有結果を登録・上書きしますか？ LINE通知は送信しません。'))return;
+ button.disabled=true;
+ try{const d=await callApi('/photo/service-log',{pin,action:'outcome',request:button.dataset.request,expected:Number(button.dataset.revision||0),send:send==='なし'?'__none__':send,drink:drink==='なし'?'__none__':drink});if(d.ok!==true)throw Error('保存結果を確認できません');alert('共有結果を保存しました');await syncServiceLogs(pin);renderLiveSchedule();await loadSharedAnalysis()}catch(e){alert('保存失敗：'+e.message)}finally{button.disabled=false}
+}
+function visitOutcomeControls(r,names){
+ const id=String(r.id),saved=sharedOutcomes.find(x=>String(x.request)===id),old=saved?{send:saved.send==='__none__'?'なし':saved.send,drink:saved.drink==='__none__'?'なし':saved.drink}:{};
+ const options=value=>['','なし',...new Set([...names,...[old.send,old.drink].filter(n=>n&&n!=='なし')])].map(n=>'<option value="'+esc(n)+'" '+(n===value?'selected':'')+'>'+esc(n||'未確認')+'</option>').join('');
+ return '<p class="muted">共有結果記録（LINE通知なし・1組につき各1名。登録済み結果を再表示）</p><label>送り<select data-outcome-send>'+options(old.send)+'</select></label><label>飲み直し<select data-outcome-drink>'+options(old.drink)+'</select></label><button type="button" data-request="'+esc(id)+'" data-revision="'+Number(saved?.updated||0)+'" onclick="saveVisitOutcome(this)">結果を保存</button>';
+}
+let sharedAnalysisSeq=0,sharedHistoryRows=[],sharedHistoryMonth='';
+async function loadSharedAnalysis(){
+ const el=document.getElementById('sharedAnalysisBoard'),input=document.getElementById('sharedAnalysisMonth');if(!el||!input)return;
+ if(!input.value)input.value=liveBusinessDay(Date.now()).slice(0,7);
+ const month=input.value,pin=staffPinCache||getStaffPin(),seq=++sharedAnalysisSeq;
+ if(!pin){el.textContent='スタッフ認証をしてください';return}
+ sharedHistoryRows=[];sharedHistoryMonth='';document.getElementById('sharedExport').disabled=true;document.getElementById('sharedHistoryBoard').textContent='読み込み中…';el.textContent='集計中…';
+ try{const d=await callApi('/photo/service-log',{pin,action:'month',month});if(seq!==sharedAnalysisSeq)return;if(d.ok!==true||d.month!==month||!Array.isArray(d.stats))throw Error('共有集計API未対応');
+ if(!Array.isArray(d.history))throw Error('履歴API未対応');
+ sharedHistoryRows=d.history;sharedHistoryMonth=month;
+ const stamp=t=>t==null?'接客中':new Date(t).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'});
+ document.getElementById('sharedHistoryBoard').innerHTML=(d.historyTruncated?'<p>最新5000件のみ表示・出力</p>':'')+d.history.map(x=>'<p><b>'+esc(x.name)+'</b> ／ '+esc(x.tableNo)+'卓<br>'+esc(stamp(x.start))+' ～ '+esc(stamp(x.end))+'</p>').join('')||'記録なし';
+ document.getElementById('sharedExport').disabled=!d.history.length;
+ const rate=(n,d)=>d?Math.round(n/d*1000)/10+'%':'未確定';
+ const rateText=x=>{const r=(d.rates||[]).find(v=>v.name===x.name);return r?'<br>結果確定 '+Number(r.confirmed)+'組 ／ 送り '+Number(r.sends)+'件（'+rate(r.sends,r.confirmed)+'） ／ 飲み直し '+Number(r.drinks)+'件（'+rate(r.drinks,r.confirmed)+'）':''};
+ const duration=ms=>{const m=Math.floor(Math.max(0,Number(ms)||0)/60000);return Math.floor(m/60)+'時間'+m%60+'分'};
+ el.innerHTML=d.stats.map(x=>'<div class="panel"><b>'+esc(x.name)+'</b><p>接客 '+Number(x.groups)+'組 ／ '+Number(x.visits)+'回<br>合計 '+duration(x.totalMs)+' ／ 平均 '+duration(x.totalMs/Math.max(1,x.visits))+rateText(x)+'</p></div>').join('')||'<p class="muted">この月の終了済み共有記録はありません。</p>';
+ }catch(e){if(seq===sharedAnalysisSeq)el.textContent='集計できません：'+e.message}
+}
+function exportSharedHistory(){
+ if(!sharedHistoryMonth||!sharedHistoryRows.length)return;
+ const cell=v=>{let t=String(v??'');if(/^[=+@\-\t\r]/.test(t))t="'"+t;return '"'+t.replaceAll('"','""')+'"'};
+ const stamp=t=>t==null?'':new Date(t).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'});
+ const rows=[['営業日','卓','キャスト','開始','終了','接客秒数'],...sharedHistoryRows.map(x=>[x.day,x.tableNo,x.name,stamp(x.start),stamp(x.end),x.end==null?'':Math.floor((x.end-x.start)/1000)])];
+ const blob=new Blob(['\uFEFF'+rows.map(r=>r.map(cell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='KISS-service-'+sharedHistoryMonth+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function renderLocalAnalysis(){
+ const el=document.getElementById('localAnalysisBoard');if(!el)return;
+ const month=document.getElementById('localAnalysisMonth').value,all=readVisitOutcomes(),rows=readLiveLog().filter(x=>x.end&&x.day.startsWith(month)),stats=new Map();
+ for(const x of rows){if(!stats.has(x.name))stats.set(x.name,new Set());stats.get(x.name).add(x.request)}
+ const rate=(n,d)=>d?Math.round(n/d*1000)/10+'%':'—';
+ el.innerHTML=[...stats].map(([name,ids])=>{const confirmed=[...ids].filter(id=>all[id]),send=confirmed.filter(id=>all[id].send===name).length,drink=confirmed.filter(id=>all[id].drink===name).length;return '<p><b>'+esc(name)+'</b> ／ 接客 '+ids.size+'組 ／ 結果確認 '+confirmed.length+'組<br>送り '+send+'件 ('+rate(send,confirmed.length)+') ／ 飲み直し '+drink+'件 ('+rate(drink,confirmed.length)+')</p>'}).join('')||'<p class="muted">この端末に接客実績がありません。</p>';
+}
+function exportLocalAnalysis(){const blob=new Blob([JSON.stringify({service:readLiveLog(),outcomes:readVisitOutcomes()},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='kiss-service-records.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function initLocalAnalysis(){const el=document.getElementById('localAnalysisMonth');if(el){el.value=liveBusinessDay(Date.now()).slice(0,7);renderLocalAnalysis()}}
+function renderLiveSchedule(){
+ const el=document.getElementById('liveScheduleCards');if(!el)return;
+ const now=Date.now(),day=liveBusinessDay(now),latest=new Map();
+ for(const r of (remoteRequests||[])){const t=Number(r.time)||Date.parse(r.time);if(!Number.isFinite(t)||liveBusinessDay(t)!==day||!r.table)continue;const key=String(r.table);if(!latest.has(key)||latest.get(key).t<t)latest.set(key,{r,t})}
+ const conflicts=new Map(), assignments=[];
+ for(const {r,t} of latest.values()){
+ if(r.status==='cancel')continue;
+ for(const x of (r.schedule||[])){
+ const start=liveSlotTime(x.start,t),end=liveSlotTime(x.end,t);
+ if(!(end>start&&end>now))continue;
+ for(const name of String(x.name||'').split(/[・、＋+＆&]/).map(n=>n.trim()).filter(Boolean))assignments.push({name,start,end,table:String(r.table)});
+ }}
+ for(let i=0;i<assignments.length;i++)for(let j=i+1;j<assignments.length;j++){
+ const a=assignments[i],b=assignments[j];if(a.table===b.table||a.name!==b.name||Math.max(a.start,b.start)>=Math.min(a.end,b.end))continue;
+ for(const [x,y] of [[a,b],[b,a]]){if(!conflicts.has(x.table))conflicts.set(x.table,new Set());conflicts.get(x.table).add(x.name+'：'+specialTableLabel(y.table)+'と重複')}
+ }
+ const openDetails=new Set([...el.querySelectorAll('details[open][data-live-details]')].map(x=>x.dataset.liveDetails));
+ const cards=[];
+ for(const {r,t} of latest.values()){
+ if(r.status==='cancel')continue;
+ const slots=(r.schedule||[]).map(x=>({name:x.name,start:liveSlotTime(x.start,t),end:liveSlotTime(x.end,t)})).filter(x=>Number.isFinite(x.start)&&x.end>x.start).sort((a,b)=>a.start-b.start);
+ const current=slots.filter(x=>x.start<=now&&now<x.end),future=slots.filter(x=>x.start>now),next=future.filter(x=>x.start===future[0]?.start);
+ const boundary=current.length?Math.min(...current.map(x=>x.end)):next[0]?.start;
+ const seconds=Number.isFinite(boundary)?Math.max(0,Math.ceil((boundary-now)/1000)):null;
+ const clock=seconds===null?'—':Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
+ const status=current.length?'接客予定中':next.length?'開始・交代待ち':slots.length?'予定終了・送り確認':'時間未設定';
+ cards.push('<div class="panel live-timer-card '+(seconds!==null&&seconds<=60?'timer-urgent':current.length?'timer-active':next.length?'timer-wait':'timer-ended')+'"><div class="timer-head"><b>'+esc(specialTableLabel(String(r.table)))+' ／ '+esc(status)+'</b><b class="timer-clock">'+clock+'<small>'+(current.length?'交代まで':next.length?'開始まで':'')+'</small></b></div><p>お客様名：'+esc(guestNameLabel(r))+'</p><p>写真指名：'+esc((r.names||[]).join('・')||'なし')+'</p><p>現在：'+esc(current.map(x=>x.name).join('・')||'—')+'</p><p>次：'+esc(next.map(x=>x.name).join('・')||'—')+'</p>'+(conflicts.has(String(r.table))?'<p style="color:#ffb0a0;font-weight:bold">⚠ 卓被り：'+esc([...conflicts.get(String(r.table))].join(' ／ '))+'</p>':'')+liveServiceControls(r)+'</div>');
+ }
+ const activeRows=sharedServiceRows.filter(x=>!x.end);
+ const activePanel=activeRows.length?'<div class="panel"><h3>現在の共有接客記録</h3>'+activeRows.map(x=>'<p>'+esc(x.table)+'卓 ／ '+esc(x.name)+' <button type="button" data-request="'+esc(x.request)+'" data-cast="'+esc(x.name)+'" data-action="end" onclick="recordLiveService(this)" '+(!sharedServiceReady||sharedServiceBusy?'disabled':'')+'>終了</button></p>').join('')+'</div>':'';
+ el.innerHTML=activePanel+(cards.join('')||'<p class="muted">本日の受付はありません。スタッフPINで受付を更新してください。</p>');
+ el.querySelectorAll('details[data-live-details]').forEach(x=>{x.open=openDetails.has(x.dataset.liveDetails)});
+}
+initLocalAnalysis();
+setInterval(()=>{const el=document.getElementById('liveScheduleCards');if(el&&el.contains(document.activeElement))return;renderLiveSchedule()},1000);
+
+function businessDay(t){return new Date(Number(t)-9*3600000).toISOString().slice(0,10)}
+function floorScheduleStatus(x,clock){const start=liveSlotTime(x.start,x.requestTime),end=liveSlotTime(x.end,x.requestTime);if(!Number.isFinite(start)||!Number.isFinite(end)||end<=start)return '時刻未設定';return clock>=start&&clock<end?'接客中':clock<start?'予定':'終了'}
+function renderFloorBoard(){
+ const el=document.getElementById('floorBoard');if(!el)return;
+ const now=new Date(),clock=now.getTime();
+ const rows=remoteRequests.filter(r=>r.status!=='cancel'&&Number.isFinite(Number(r.time))&&businessDay(r.time)===businessDay(now.getTime())).flatMap(r=>(r.schedule||[]).map(x=>({...x,requestTime:Number(r.time),table:r.table||'未設定',party:r.partySize||1})));
+ el.innerHTML=rows.length?'<div style="overflow:auto"><table style="width:100%"><tr><th>卓</th><th>キャスト</th><th>時間</th><th>状況</th></tr>'+rows.map(x=>'<tr><td>'+esc(x.table)+'卓</td><td>'+esc(x.name)+'</td><td>'+esc(x.start)+'〜'+esc(x.end)+'</td><td>'+(floorScheduleStatus(x,clock))+'</td></tr>').join('')+'</table></div>':'<p class="muted">本日の接客予定はまだありません。</p>';
+}
+let salesOcrWorker=null;
+const salesAliases=[
+ ['白',['白代表','白']],
+ ['代表',['代表']],
+ ['流川',['流川']],
+ ['ハウル',['ハウル','動城ハウル']],
+ ['ローザ',['ローザ','ロ一ザ']],
+ ['結希',['結希','ゆき']],
+ ['京磨',['京磨','きょうま']],
+ ['輝',['輝','輝支配人']],
+ ['れもん',['れもん','レモン']],
+ ['ルパン',['ルパン','ルパン支配人']],
+ ['しゅう',['しゅう','シュウ','柊']]
+];
+function normalizeSalesName(x){return String(x||'').replace(/[\s　・\-＿_]/g,'').toLowerCase()}
+function matchSalesCast(label,casts){
+ const n=normalizeSalesName(label);if(!n)return null;
+ const exact=casts.find(c=>normalizeSalesName(c.name)===n);if(exact)return exact;
+ if(n.includes('白代表')){const white=casts.find(c=>normalizeSalesName(c.name)==='白');if(white)return white;}
+ for(const [name,aliases] of salesAliases){if(aliases.some(a=>n.includes(normalizeSalesName(a)))){const c=casts.find(c=>normalizeSalesName(c.name)===normalizeSalesName(name));if(c)return c}}
+ return casts.find(c=>n.includes(normalizeSalesName(c.name))&&normalizeSalesName(c.name).length>=2)||null;
+}
+function confirmSalesImageSelection(){
+ const ok=confirm('売上順位の画像を選択しますか？\n\nD-systemの「No」と「名前」が見える画像を用意してください。\n※画像を選ぶだけでは保存されません。');
+ if(ok)document.getElementById('salesScreenshot').click();
+}
+async function importSalesExcel(file){
+ if(!file)return;
+ const out=document.getElementById('salesImportStatus'),preview=document.getElementById('salesImportPreview');
+ out.textContent='Excelを解析中…';preview.innerHTML='';
+ try{
+  if(!/\.(xlsx|xls|csv)$/i.test(file.name))throw Error('Excel（xlsx・xls）またはCSVを選択してください');
+  if(!window.XLSX)await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';s.onload=resolve;s.onerror=()=>reject(Error('Excel読み取りライブラリを読み込めません'));document.head.appendChild(s)});
+  const book=XLSX.read(await file.arrayBuffer(),{type:'array'});
+  let entries=null;
+  for(const sheet of book.SheetNames){
+   const rows=XLSX.utils.sheet_to_json(book.Sheets[sheet],{header:1,defval:'',blankrows:false});
+   const h=rows.findIndex(row=>row.some(v=>/^名前$|^氏名$|^キャスト名$/.test(String(v).trim()))&&row.some(v=>/^no[.．]?$|^順位$/i.test(String(v).trim())));
+   if(h<0)continue;
+   const ni=rows[h].findIndex(v=>/^名前$|^氏名$|^キャスト名$/.test(String(v).trim()));
+   const ri=rows[h].findIndex(v=>/^no[.．]?$|^順位$/i.test(String(v).trim()));
+   entries=rows.slice(h+1).filter(row=>/^\d+$/.test(String(row[ri]).trim())&&Number(row[ri])>0&&String(row[ni]).trim()).map(row=>({rank:Number(row[ri]),name:String(row[ni]).trim()})).sort((a,b)=>a.rank-b.rank);
+   if(entries.length)break;
+  }
+  if(!entries?.length)throw Error('Noと名前の列がある売上表を検出できません');
+  if(!document.querySelector('#previousSalesFields input[data-rank-id]')){await loadCasts();showSalesRankFields()}
+  const fields=[...document.querySelectorAll('#previousSalesFields input[data-rank-id]')];
+  const casts=(remoteLoaded?remoteCasts:db.casts).filter(c=>c.active!==false&&fields.some(f=>f.dataset.rankId===String(c.id)));
+  if(!fields.length)throw Error('キャスト一覧を読み込めません');
+  const seen=new Set(),matched=[],unknown=[];
+  for(const entry of entries){
+   if(normalizeSalesName(entry.name).includes('愛斗'))continue;
+   const cast=matchSalesCast(entry.name,casts);
+   if(!cast){unknown.push(entry.name);continue}
+   const id=String(cast.id);if(seen.has(id))continue;seen.add(id);matched.push({id,name:cast.name});
+  }
+  const missing=casts.filter(c=>!seen.has(String(c.id)));
+  preview.innerHTML='<b>Excelから読み取った順位</b><div class="sales-rank-list">'+matched.map((x,i)=>'<div class="sales-rank-item"><strong>'+(i+1)+'位</strong><span>'+esc(x.name)+'</span></div>').join('')+'</div>';
+  if(!matched.length)throw Error('照合できるキャストがいません');
+  fields.forEach(f=>f.value='');
+  matched.forEach((x,i)=>{fields.find(f=>f.dataset.rankId===x.id).value=String(i+1)});
+  document.getElementById('previousSalesStatus').textContent='Excelの順位を入力済み。確認して保存してください。';
+  out.textContent='✓ Excelの順位を入力しました。'+(unknown.length?' 未照合：'+unknown.join('、')+'。':'')+(missing.length?' 空欄：'+missing.map(c=>c.name).join('、')+'。順位を確認・補完してください。':' 順位を確認して保存してください。');
+ }catch(e){out.textContent='Excelの読み取りに失敗：'+e.message}
+}
+async function importSalesScreenshot(file){
+ if(!file)return;
+ const out=document.getElementById('salesImportStatus'),preview=document.getElementById('salesImportPreview');
+ out.textContent='画像を解析中…（初回は少し時間がかかります）';preview.innerHTML='';if(!document.querySelector('#previousSalesFields input[data-rank-id]')){await loadCasts();showSalesRankFields();}
+ try{
+  if(!document.querySelector('script[data-sales-ocr]')){
+   await new Promise((resolve,reject)=>{const script=document.createElement('script');script.dataset.salesOcr='1';script.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';script.onload=resolve;script.onerror=()=>reject(Error('文字認識ライブラリを読み込めません'));document.head.appendChild(script)});
+  }
+  if(!salesOcrWorker)salesOcrWorker=await Tesseract.createWorker('jpn+eng');
+  const bitmap=await createImageBitmap(file);
+  const canvas=document.createElement('canvas'),scale=Math.min(3,2800/bitmap.height);
+  canvas.width=Math.round(bitmap.width*scale*0.48);canvas.height=Math.round(bitmap.height*scale);
+  const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.drawImage(bitmap,0,0,bitmap.width*0.48,bitmap.height,0,0,canvas.width,canvas.height);
+  if(bitmap.close)bitmap.close();
+  const result=await salesOcrWorker.recognize(canvas),data=result.data;
+  const lines=(data.lines||[]).map(l=>({text:l.text.trim(),y:(l.bbox.y0+l.bbox.y1)/2,x:l.bbox.x0})).filter(l=>l.text);
+  const casts=(remoteLoaded?remoteCasts:db.casts).filter(c=>c.active!==false);
+  const fields=[...document.querySelectorAll('#previousSalesFields input[data-rank-id]')];
+  if(!fields.length||!casts.length)throw Error('キャスト一覧を読み込めません');
+  // OCR line numbers are often mixed up with other numeric columns.
+  // Match only names, and sort by the actual vertical position in the screenshot.
+  const matches=[];
+  for(const line of lines.sort((a,b)=>a.y-b.y)){
+   const cast=matchSalesCast(line.text,casts);
+   if(!cast)continue;
+   const id=String(cast.id);
+   if(matches.some(x=>x.id===id))continue;
+   matches.push({id,name:cast.name,y:line.y});
+  }
+  const excluded=new Set(['一ノ瀬愛斗','愛斗']);
+  const recognized=matches.filter(x=>!excluded.has(x.name));
+  const missing=fields.filter(f=>!recognized.some(x=>x.id===f.dataset.rankId));
+  const rows=recognized.map((x,i)=>'<div class="sales-rank-item"><strong>'+(i+1)+'位</strong><span>'+esc(x.name)+'</span></div>').join('');
+  preview.innerHTML='<b>画像から読み取った名前の順番</b><div class="sales-rank-list">'+rows+'</div>';
+  if(recognized.length<3||missing.length){
+   out.textContent='⚠️ '+recognized.length+'名のみ認識しました。'+missing.length+'名が未認識のため、誤った順位を防ぐため自動反映していません。表の「名前」列を大きく写してください。';
+   return;
+  }
+  if(!confirm('画像の上からの並びを'+recognized.length+'名分認識しました。下の一覧に反映しますか？\\n※保存は別操作です。'))return;
+  recognized.forEach((x,i)=>{const field=fields.find(f=>f.dataset.rankId===x.id);if(field)field.value=String(i+1)});
+  out.textContent='✓ 全員の順位候補を入力しました。順番を確認してから保存してください。';
+
+ }catch(e){out.textContent='画像の読み取りに失敗：'+e.message}
+}
+async function checkSalesSystem(){
+ const el=document.getElementById('salesSystemCheck');if(!el)return;
+ el.textContent='Cloudflareとの接続を確認しています…';
+ try{
+  const r=await fetch(API+'/photo/casts?check='+Date.now(),{cache:'no-store'});
+  if(!r.ok)throw Error('HTTP '+r.status);
+  const d=await r.json();
+  if(d.featureVersion!=='rank-order-v2'){
+   el.className='sales-check sales-check-error';
+   el.textContent='⚠️ Cloudflareが旧バージョンです。GitHubの修正が本番に反映されていません。売上順位・No.・接客順の自動更新は使えません。';
+  }else{
+   el.className='sales-check sales-check-ok';
+   el.textContent=d.rankConfigured?'✓ Cloudflareは最新版・売上順位登録済み。お客様画面でNo.を確認してください。':'✓ Cloudflareは最新版。ただし売上順位が未登録です。画像から読み込んで保存してください。';
+  }
+ }catch(e){el.className='sales-check sales-check-error';el.textContent='⚠️ Cloudflare接続を確認できません：'+e.message}
+}
+function applyVerifiedSalesOrder(){
+ const out=document.getElementById('salesImportStatus');
+ const fields=[...document.querySelectorAll('#previousSalesFields input[data-rank-id]')];
+ if(!fields.length){out.textContent='キャスト一覧を読み込み中です。少し待って再度押してください。';return}
+ const casts=(remoteLoaded?remoteCasts:db.casts).filter(c=>c.active!==false);
+ // Verified from the user's D-system screenshot, ordered top-to-bottom.
+ // Unlisted cast しゅう is placed after all shown active casts, explicitly provisional.
+ const source=['白','流川','ハウル','ローザ','ゆき','しゅう','きょうま','輝','れもん','ルパン'];
+ const aliases={白:['白'],流川:['流川'],ハウル:['はうる','ハウル'],ローザ:['ローザ'],ゆき:['ゆき','結希'],しゅう:['しゅう','柊'],きょうま:['きょうま','京磨'],輝:['輝'],れもん:['れもん','レモン'],ルパン:['ルパン']};
+ const used=new Set(),ordered=[];
+ for(const name of source){const c=casts.find(c=>!used.has(String(c.id))&&(aliases[name]||[name]).some(a=>normalizeSalesName(c.name)===normalizeSalesName(a)));if(c){used.add(String(c.id));ordered.push(c)}}
+ const rest=casts.filter(c=>!used.has(String(c.id)));
+ if(!confirm('送っていただいたD-system画像の順番を順位欄に反映します。\n\n一ノ瀬愛斗は対象外です。画像に載っていないキャストは最後に仮配置します。\n\n反映しますか？'))return;
+ const all=[...ordered,...rest];fields.forEach(f=>f.value=String(all.findIndex(c=>String(c.id)===f.dataset.rankId)+1));
+ document.getElementById('salesImportPreview').innerHTML='<b>画像を目視確認した順位</b><div class="sales-rank-list">'+all.map((c,i)=>'<div class="sales-rank-item"><strong>'+(i+1)+'位</strong><span>'+esc(c.name)+'</span>'+(i>=ordered.length?'<small>画像外・仮順位</small>':'')+'</div>').join('')+'</div>';
+ out.textContent='画像の順位を入力しました。'+(rest.length?rest.length+'名は画像に載っていないため仮順位です。':'')+'確認して「売上順位を保存」を押してください。';
+}
+function showSalesRankFields(order){
+ const previous=new Map([...document.querySelectorAll('#previousSalesFields input[data-rank-id]')].map(f=>[f.dataset.rankId,f.value]));
+ const preserve=order===undefined;order=order||[];
+ const casts=(remoteLoaded?remoteCasts:db.casts).filter(c=>c.active!==false);
+ const ids=casts.map(c=>String(c.id));
+ const valid=order.map(String).filter((id,i,a)=>ids.includes(id)&&a.indexOf(id)===i);
+ const complete=valid;
+ document.getElementById('previousSalesFields').innerHTML='<h3>順位の確認・修正</h3><p class="muted">画像のNo列と名前を照合します。認識できない人は空欄のままにして、間違った順位を自動確定しません。No.は上位3名だけです。</p>'+casts.map(c=>'<div class="sales-rank-item"><span>'+esc(c.name)+'</span><input aria-label="'+esc(c.name)+'の順位" type="number" min="1" max="'+casts.length+'" step="1" data-rank-id="'+esc(c.id)+'" value="'+(preserve&&previous.has(String(c.id))?esc(previous.get(String(c.id))):complete.includes(String(c.id))?complete.indexOf(String(c.id))+1:'')+'"></div>').join('');
+}
+async function loadPreviousSales(){
+ const pin=document.getElementById('salesPin').value.trim()||staffPinCache,out=document.getElementById('previousSalesStatus');
+ if(!( /^\d{4}$/.test(pin)||pin==='firebase-session'&&window.kissFirebaseAuth?.currentUser)){out.textContent='スタッフPINを入力してください';return}
+ try{
+  const d=await callApi('/photo/previous-sales',{pin});if(d.featureVersion!=='rank-order-v2')throw Error('Cloudflareが旧バージョンです。先にWorkerの本番反映が必要です');staffPinCache=pin;
+  const casts=(remoteLoaded?remoteCasts:db.casts).filter(c=>c.active!==false);
+  const order=Array.isArray(d.rankOrder)?d.rankOrder:[];const completeOrder=[...order.filter(id=>casts.some(c=>String(c.id)===String(id))),...casts.map(c=>String(c.id)).filter(id=>!order.includes(id))];
+  showSalesRankFields(order.length?order:[]);
+  out.textContent=order.length?'✓ '+d.month+'の保存済み順位を読み込みました。変更後は「売上順位を保存」を押してください。':d.month+'の売上順位は未登録です。順位を入力して保存してください。';
+ }catch(e){out.textContent='読み込み失敗：'+e.message}
+}
+function fillMissingSalesRanks(){
+ const fields=[...document.querySelectorAll('#previousSalesFields input[data-rank-id]')];
+ const used=new Set(fields.map(f=>Number(f.value)).filter(n=>Number.isInteger(n)&&n>=1&&n<=fields.length));
+ let next=1;
+ for(const f of fields){if(f.value.trim())continue;while(used.has(next)&&next<=fields.length)next++;if(next<=fields.length){f.value=String(next);used.add(next)}}
+ const out=document.getElementById('previousSalesStatus');if(out)out.textContent='空欄を仮の順位で補完しました。保存前に実際の順位と照合してください。';
+}
+async function savePreviousSales(){
+ const pin=document.getElementById('salesPin').value.trim()||staffPinCache,out=document.getElementById('previousSalesStatus');
+ if(!( /^\d{4}$/.test(pin)||pin==='firebase-session'&&window.kissFirebaseAuth?.currentUser)){out.textContent='スタッフPINを入力してください';return}
+ const fields=[...document.querySelectorAll('#previousSalesFields input[data-rank-id]')];
+ if(!fields.length){out.textContent='先に「順位を読み込む」を押してください';return}
+ const filled=fields.filter(f=>f.value.trim()!=='');
+ if(filled.length!==fields.length){out.textContent='全員に順位を付けてください。「空欄を自動補完」を押すと未入力を埋められます';return}
+ if(filled.some(f=>!Number.isInteger(Number(f.value))||Number(f.value)<1||Number(f.value)>fields.length)){out.textContent='順位は1から'+fields.length+'までの整数で入力してください';return}
+ const values=filled.map(f=>Number(f.value));
+ if(new Set(values).size!==values.length){out.textContent='順位が重複しています';return}
+ if(values.slice().sort((a,b)=>a-b).some((n,i)=>n!==i+1)){out.textContent='順位は1位から連番で入力してください';return}
+ const rankOrder=filled.sort((a,b)=>Number(a.value)-Number(b.value)).map(f=>f.dataset.rankId);
+ try{const d=await callApi('/photo/previous-sales',{pin,rankOrder});if(d.featureVersion!=='rank-order-v2')throw Error('Cloudflareが旧バージョンのため保存できません');staffPinCache=pin;out.textContent='✓ '+d.month+'の順位を保存しました。No.上位3名・新規接客順に反映されます';await loadCasts()}catch(e){out.textContent='保存失敗：'+e.message}
+}
+
+function matchesRequestFilter(r){const day=document.getElementById('requestFilterDay').value,table=document.getElementById('requestFilterTable').value,q=document.getElementById('requestFilterName').value.trim().toLowerCase();const t=Number(r.time)||Date.parse(r.time);return (!day||(Number.isFinite(t)&&businessDay(t)===day))&&(!table||String(r.table)===table)&&(!q||[...(r.names||[]),...(r.schedule||[]).map(x=>x.name),guestNameLabel(r)].join(' ').toLowerCase().includes(q))}
+function clearRequestFilters(){for(const id of ['requestFilterDay','requestFilterTable','requestFilterName'])document.getElementById(id).value='';render()}
+async function loadAllRankings(){
+ const out=document.getElementById('allRankingsBoard'),select=document.getElementById('rankingMonth');
+
+ out.textContent='集計中…';
+ try{
+  const response=await fetch(API+'/photo/all-rankings?month='+encodeURIComponent(select.value||''),{cache:'no-store'});const d=await response.json();if(!response.ok)throw Error(d.error||'ランキングを取得できません');
+  const previous=select.value;
+  select.innerHTML=(d.months||[d.month]).map(m=>'<option value="'+esc(m)+'">'+esc(m.replace('-','年')+'月')+'</option>').join('');
+  select.value=d.month;
+  const sorted=o=>Object.entries(o||{}).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'ja'));
+  const list=rows=>rows.map(([name,n],i)=>'<div class="rank-row rank-place-'+(i+1)+'"><span>'+(i+1)+'位 '+esc(name)+'</span><b>'+Number(n)+'件</b></div>').join('')||'<p class="muted">まだ指名がありません</p>';
+  const sections=[['send','🚶 送り指名'],['drink','🥂 飲み直し'],['photo','📸 写真指名'],['new','✨ 新規指名']];
+  out.innerHTML='<div class="rank-new-guests"><h4>👥 '+esc(d.month)+' 新規客</h4><div class="rank-metrics"><div><strong>'+Number(d.newGuests.groups||0)+'</strong><span>組</span></div><div><strong>'+Number(d.newGuests.people||0)+'</strong><span>名</span></div></div></div><div class="rank-compact-grid">'+sections.map(([key,title])=>'<section class="rank-section"><div class="rank-title"><h4>'+title+'</h4><b>合計 '+Number(d.totals[key]||0)+'件</b></div><div class="rank-top">'+list(sorted(d.rankings[key]).slice(0,3))+'</div><button type="button" class="rank-detail" data-rank="'+key+'">詳細・全員表示</button></section>').join('')+'</div><p class="muted">※通常受付・旧実績は組単位、個別実績はお客様単位。保存履歴に上限がある場合があります。</p>';
+  const saveImage=document.createElement('button');saveImage.type='button';saveImage.textContent='画像を保存・共有';saveImage.style.cssText='width:100%;margin:12px 0;min-height:44px';out.prepend(saveImage);
+  saveImage.onclick=async()=>{
+   saveImage.disabled=true;
+   try{
+    const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1200;const c=canvas.getContext('2d');
+    const gold='#e9c46a',white='#f5e8c9';
+    const txt=(value,x,y,size,color=white,align='left',max)=>{c.font='bold '+size+'px sans-serif';c.fillStyle=color;c.textAlign=align;if(max)c.fillText(String(value),x,y,max);else c.fillText(String(value),x,y)};
+    c.fillStyle='#141414';c.fillRect(0,0,1080,1200);c.strokeStyle=gold;c.lineWidth=3;c.strokeRect(22,22,1036,1156);
+    txt('CLUB KISS',540,100,62,gold,'center');txt(d.month.replace('-','年')+'月 指名ランキング',540,165,40,white,'center');
+    c.fillStyle='#292318';c.fillRect(48,205,984,105);txt('新規来店  '+Number(d.newGuests.groups||0)+'組 ／ '+Number(d.newGuests.people||0)+'名',540,273,43,gold,'center');
+    sections.forEach(([key,title],i)=>{const x=48+(i%2)*502,y=340+Math.floor(i/2)*390,w=482; c.fillStyle='#1e1e1e';c.fillRect(x,y,w,365);c.strokeStyle='#806737';c.strokeRect(x,y,w,365);txt(title.replace(/^[^ ]+ /,''),x+20,y+55,37,gold,'left',w-40);txt('合計 '+Number(d.totals[key]||0)+'件',x+20,y+100,28,gold);const rows=sorted(d.rankings[key]).slice(0,3);if(!rows.length)txt('該当なし',x+20,y+185,30);rows.forEach(([name,n],j)=>{const ry=y+120+j*75;c.fillStyle=j===0?'#392d13':'#292929';c.fillRect(x+12,ry,w-24,65);txt((j+1)+'位 '+name,x+24,ry+43,30,white,'left',w-125);txt(n+'件',x+w-24,ry+43,32,gold,'right')})});
+    txt('各部門 上位3名 ／ 保存時点の集計',540,1150,24,'#b7a98b','center');
+    const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw Error('画像を生成できません');
+    const file=new File([blob],'CLUB-KISS-ranking-'+d.month+'.png',{type:'image/png'});
+    if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file]});return}catch(e){if(e.name==='AbortError')return}}
+    const url=URL.createObjectURL(blob),dialog=document.createElement('dialog');dialog.className='rank-detail-dialog';const img=document.createElement('img');img.src=url;img.style.cssText='width:100%;height:auto';const link=document.createElement('a');link.href=url;link.download=file.name;link.textContent='PNG画像を保存';const note=document.createElement('p');note.textContent='iPhoneでは画像を長押しして写真に保存できます。';const close=document.createElement('button');close.textContent='閉じる';close.onclick=()=>dialog.close();dialog.append(img,note,link,close);dialog.onclose=()=>{URL.revokeObjectURL(url);dialog.remove()};document.body.append(dialog);dialog.showModal();
+   }catch(e){alert('画像保存に失敗しました：'+e.message)}finally{saveImage.disabled=false}
+  };
+  if(d.rankingVersion!==2){const warning=document.createElement('p');warning.textContent='集計APIが旧版です。最新版Worker公開後に再読み込みしてください。';warning.style.color='#ffbf80';out.prepend(warning);saveImage.disabled=true;}
+  out.querySelectorAll('[data-rank]').forEach(btn=>btn.onclick=()=>{const key=btn.dataset.rank,dialog=document.createElement('dialog');dialog.className='rank-detail-dialog';dialog.innerHTML='<h3>'+esc(sections.find(x=>x[0]===key)[1])+' 全順位</h3><p>合計 '+Number(d.totals[key]||0)+'件</p>'+list(sorted(d.rankings[key]))+'<button type="button">閉じる</button>';dialog.querySelector('button').onclick=()=>dialog.close();dialog.onclose=()=>dialog.remove();document.body.append(dialog);dialog.showModal()});
+
+ }catch(e){out.textContent='集計できません：'+e.message}
+}
+async function loadStats(){
+ const out=document.getElementById('statsBoard'),pin=staffPinCache||getStaffPin();if(!pin)return;
+ out.textContent='集計中…';
+ try{const d=await callApi('/photo/stats',{pin});staffPinCache=pin;
+ const list=obj=>Object.entries(obj).sort((a,b)=>b[1]-a[1]).map(([name,n],i)=>'<p>'+(i+1)+'位 '+esc(name)+'：'+n+'件</p>').join('')||'<p class="muted">まだ指名がありません</p>';
+ out.innerHTML='<h4>本日 '+esc(d.date)+'</h4>'+list(d.day)+'<h4>今月 '+esc(d.month)+'</h4>'+list(d.monthly)+'<p class="muted">直近200件の受付履歴から集計（取消除外）</p>';
+ }catch(e){out.textContent='集計できません：'+e.message}
+}
+function makeTableQR(){
+ const n=Number(document.getElementById('qrTable').value),out=document.getElementById('tableQrOutput');
+ if(!Number.isInteger(n)||n<1||n>999){out.textContent='卓番号は1〜999で入力してください';return}
+ const url=new URL('./',location.href);url.search='?table='+n;
+ const qr='https://api.qrserver.com/v1/create-qr-code/?size=240x240&data='+encodeURIComponent(url.href);
+ out.innerHTML='<p>'+n+'卓専用</p><img width="240" height="240" alt="卓番号付きQR" src="'+qr+'"><p><a target="_blank" rel="noopener" href="'+url.href+'">お客様用リンクを開く</a></p><p class="muted">画像を長押しして保存できます。QR画像生成には外部サービスを利用します。</p>';
+}
+async function saveScheduleEdit(id){
+ const pin=staffPinCache||getStaffPin();if(!pin)return;
+ const rows=[...document.querySelectorAll('#scheduleEditor [data-row]')].map(el=>({name:el.dataset.name,start:el.querySelector('[data-start]').value,end:el.querySelector('[data-end]').value}));
+ const out=document.getElementById('scheduleEditResult');
+ try{await callApi('/photo/schedule',{pin,id,schedule:rows});staffPinCache=pin;out.textContent='✓ 時間・順番を保存しました（LINEへの再通知はありません）';await refreshRequests()}catch(e){out.textContent='保存失敗：'+e.message}
+}
+function editSchedule(id){
+ const r=remoteRequests.find(x=>x.id===id),el=document.getElementById('scheduleEditor');if(!r)return;
+ el.innerHTML='<h4>タイムテーブル編集 '+esc(r.table||'卓未設定')+'</h4><p class="muted">順番は上下ボタンで変更。時間は手入力で変更できます。</p>'+ (r.schedule||[]).map((x,i)=>'<div class="panel" data-row data-name="'+esc(x.name)+'"><b>'+esc(x.name)+'</b><div class="row"><button onclick="moveScheduleRow(this,-1)">↑</button><button onclick="moveScheduleRow(this,1)">↓</button></div><label>開始<input data-start type="time" value="'+esc(x.start)+'"></label><label>終了<input data-end type="time" value="'+esc(x.end)+'"></label></div>').join('')+'<button data-id="'+esc(id)+'" onclick="saveScheduleEdit(this.dataset.id)">✓ 変更を保存する</button>';
+ el.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function moveScheduleRow(btn,dir){const row=btn.closest('[data-row]'),other=dir<0?row.previousElementSibling:row.nextElementSibling;if(!other||!other.hasAttribute('data-row'))return;if(dir<0)row.parentNode.insertBefore(row,other);else row.parentNode.insertBefore(other,row)}
+function renderSchedule(){
+ const area=document.getElementById('scheduleTable');if(!area)return;
+ const all=(remoteRequests||[]).filter(r=>r.status!=='cancel').sort((a,b)=>a.time-b.time);
+ if(!all.length){area.innerHTML='<p class="muted">写真指名が入ると自動作成され、LINEにも送信されます。</p>';return}
+ const rows=all.flatMap((r,i)=>(r.schedule||[]).map(x=>({guest:r.table?r.table+'卓':(i+1)+'組',...x})));
+ if(!rows.length){area.innerHTML='<p class="muted">以前の受付には自動タイムテーブルがありません。次の写真指名から表示されます。</p>';return}
+ area.innerHTML='<p class="muted">現在保存されているタイムテーブル／受付 '+all.length+'組</p><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse"><thead><tr><th>組</th><th>時間</th><th>キャスト</th></tr></thead><tbody>'+rows.map(r=>'<tr style="border-top:1px solid #57441e"><td style="padding:9px 4px">'+r.guest+'</td><td>'+esc(r.start)+'〜'+esc(r.end)+'</td><td>'+esc(r.name)+(r.priority?' <b style="color:#e6c16b">★写真指名</b>':'')+'</td></tr>').join('')+'</tbody></table></div><div class="row">'+all.map(r=>'<button data-id="'+esc(r.id)+'" onclick="editSchedule(this.dataset.id)">'+esc(r.table?r.table+'卓':new Date(r.time).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'}))+'を編集</button>').join('')+'</div>';
+}
+let managedTables=['2','3','4','5','6','7','8','9','VIP1','VIP2','VIP3'],seatDetails=[];
+function seatPin(){return document.getElementById('seatPin').value.trim()||staffPinCache||''}
+function seatTableOptions(selected){return managedTables.map(t=>'<option value="'+esc(t)+'" '+(t===selected?'selected':'')+'>'+esc(specialTableLabel(t))+'</option>').join('')}
+function renderSeatManager(){const el=document.getElementById('seatManager');if(!el)return;el.innerHTML='<h4>席番号の追加・変更・削除</h4><p class="muted">1〜999 または VIP1〜VIP999。席を削除しても過去の受付履歴は消えません。</p><div class="row"><input id="newSeatNumber" placeholder="例：10 / VIP4" style="max-width:180px"><button onclick="addManagedSeat()">＋席を追加</button></div>'+managedTables.map(t=>'<div class="row" style="padding:7px 0;border-bottom:1px solid #493b23"><b style="min-width:64px">'+esc(t)+'</b><input id="renameSeat_'+esc(t)+'" value="'+esc(t)+'" style="max-width:140px"><button data-table="'+esc(t)+'" onclick="renameManagedSeat(this.dataset.table)">変更</button><button class="danger" data-table="'+esc(t)+'" onclick="removeManagedSeat(this.dataset.table)">削除</button></div>').join('')+'<h4>本日の席状況</h4>'+managedTables.map(t=>{const d=seatDetails.find(x=>x.table===t)||{table:t,occupied:false,partySize:0,castNames:[],note:''};return '<div class="panel"><b>'+esc(specialTableLabel(t))+'</b><label>着席状況<select id="seatOccupied_'+esc(t)+'"><option value="false" '+(!d.occupied?'selected':'')+'>空席</option><option value="true" '+(d.occupied?'selected':'')+'>着席中</option></select></label><label>人数<input id="seatParty_'+esc(t)+'" type="number" min="0" max="20" value="'+Number(d.partySize||0)+'"></label><label>指名・担当キャスト<input id="seatCasts_'+esc(t)+'" value="'+esc((d.castNames||[]).join('・'))+'" placeholder="例：きょうま・はうる"></label><label>メモ<input id="seatNote_'+esc(t)+'" value="'+esc(d.note||'')+'" placeholder="席の備考"></label><button data-table="'+esc(t)+'" onclick="saveSeatDetails(this.dataset.table)">この席を保存</button><button class="danger" data-table="'+esc(t)+'" onclick="resetSeatPhotoSelection(this.dataset.table)">写真指名の選択をリセット</button></div>'}).join('')}
+async function loadSeatManager(){const out=document.getElementById('seatResult'),pin=seatPin();if(!( /^\d{4}$/.test(pin)||pin==='firebase-session'&&window.kissFirebaseAuth?.currentUser)){out.textContent='4桁のスタッフPINを入力してください';return}try{const [c,d]=await Promise.all([fetch(API+'/photo/table-config',{cache:'no-store'}).then(r=>r.json()),callApi('/photo/table-details',{pin})]);managedTables=c.tables||managedTables;seatDetails=d.tables||[];renderSeatManager();out.textContent='✓ 席情報を読み込みました'}catch(e){out.textContent='読み込み失敗：'+e.message}}
+async function saveSeatConfig(next){const out=document.getElementById('seatResult'),pin=seatPin();if(!( /^\d{4}$/.test(pin)||pin==='firebase-session'&&window.kissFirebaseAuth?.currentUser)){out.textContent='スタッフPINを入力してください';return}try{const r=await callApi('/photo/table-config',{pin,tables:next});managedTables=r.tables;await loadSeatManager();await refreshTablePresence();out.textContent='✓ 席番号の設定を保存しました。変更した席のQRコードも更新してください'}catch(e){out.textContent='変更失敗：'+e.message}}
+function addManagedSeat(){const v=document.getElementById('newSeatNumber').value.trim().toUpperCase();if(!/^(?:[1-9][0-9]{0,2}|VIP[1-9][0-9]{0,2})$/.test(v))return alert('席番号は1〜999またはVIP1〜VIP999で入力してください');if(managedTables.includes(v))return alert('すでに登録されています');saveSeatConfig([...managedTables,v])}
+function renameManagedSeat(old){const v=document.getElementById('renameSeat_'+old).value.trim().toUpperCase();if(!/^(?:[1-9][0-9]{0,2}|VIP[1-9][0-9]{0,2})$/.test(v))return alert('席番号を確認してください');if(v!==old&&managedTables.includes(v))return alert('その席番号は登録済みです');if(v===old)return;if(confirm(old+'を'+v+'に変更しますか？旧QRコードは使えなくなります。'))saveSeatConfig(managedTables.map(t=>t===old?v:t))}
+function removeManagedSeat(t){if(managedTables.length===1)return alert('最低1席は残してください');if(confirm(t+'を削除しますか？過去の履歴は残ります。'))saveSeatConfig(managedTables.filter(x=>x!==t))}
+async function resetSeatPhotoSelection(t){const out=document.getElementById('seatResult'),pin=seatPin();if(!( /^\d{4}$/.test(pin)||pin==='firebase-session'&&window.kissFirebaseAuth?.currentUser)){out.textContent='スタッフPINを入力してください';return}if(!confirm(t+'の写真指名選択を全て解除しますか？\nこの卓の全端末の選択が消えます。受付済みの指名履歴は消えません。'))return;try{await callApi('/photo/shared-reset',{pin,table:t});out.textContent='✓ '+t+'の写真指名選択をリセットしました。新しいお客様は選択なしから始まります'}catch(e){out.textContent='リセット失敗：'+e.message}}
+async function saveSeatDetails(t){const out=document.getElementById('seatResult'),pin=seatPin();if(!( /^\d{4}$/.test(pin)||pin==='firebase-session'&&window.kissFirebaseAuth?.currentUser)){out.textContent='スタッフPINを入力してください';return}const occupied=document.getElementById('seatOccupied_'+t).value==='true',partySize=Number(document.getElementById('seatParty_'+t).value),castNames=document.getElementById('seatCasts_'+t).value,note=document.getElementById('seatNote_'+t).value;try{await callApi('/photo/table-details-update',{pin,table:t,occupied,partySize,castNames,note});await loadSeatManager();await refreshTablePresence();out.textContent='✓ '+t+'の席情報を保存しました'}catch(e){out.textContent='保存失敗：'+e.message}}
+let tablePresence={},tablePresenceKnown=false;async function refreshTablePresence(){try{const r=await fetch(API+'/photo/table-presence',{cache:'no-store'});let data;if(r.status===404){const pin=document.getElementById('specialPin').value.trim()||staffPinCache||inAppNotifyPin||'';if(!( /^\d{4}$/.test(pin)||pin==='firebase-session'&&window.kissFirebaseAuth?.currentUser))throw Error('スタッフPINを入力して再取得してください');const d=await callApi('/photo/table-details',{pin});if(!Array.isArray(d.tables))throw Error('卓情報の形式が不正です');const q=await callApi('/photo/requests',{pin});if(!Array.isArray(q.requests))throw Error('受付情報の形式が不正です');const day=businessDay;const today=day(Date.now());data={tables:Object.fromEntries(d.tables.filter(x=>x&&/^(?:[1-9][0-9]{0,2}|VIP[1-9][0-9]{0,2})$/.test(String(x.table))).map(x=>[String(x.table),x.occupied===true]))};}else{if(!r.ok)throw Error('HTTP '+r.status);data=await r.json();}if(!data.tables||typeof data.tables!=='object'||Array.isArray(data.tables))throw Error('席情報の形式が不正です');tablePresence=data.tables;tablePresenceKnown=true;managedTables=Object.keys(tablePresence).length?Object.keys(tablePresence):managedTables;if(specialTable&&!tablePresence[specialTable]){specialTable='';specialCastId='';specialKind=''}renderSpecialCasts();document.getElementById('tablePresenceNote').textContent='明るい席：新規受付済み／暗い席：受付なし・退店済み（選択不可）'}catch(e){tablePresenceKnown=false;specialTable='';specialCastId='';specialKind='';specialCorrectionId='';renderSpecialCasts();document.getElementById('tablePresenceNote').innerHTML='新規受付状況を取得できません。誤通知防止のため選択を停止しています。 <button type="button" onclick="refreshTablePresence()">再取得</button> <button type="button" onclick="focusStaffPin()">PINを入力する</button>';const detail=document.createElement('small');detail.textContent='（'+e.message+'）';document.getElementById('tablePresenceNote').appendChild(detail)}}let specialTable='',specialCastId='',specialKind='',specialCorrectionId='';
+function specialTableLabel(t){return t.startsWith('VIP')?t:t+'卓'}
+function renderSpecialCasts(){
+ const el=document.getElementById('specialTableButtons');if(!el)return;
+ const tables=managedTables;
+ el.innerHTML=tables.map(t=>{const active=tablePresenceKnown&&tablePresence[t];const rows=active&&specialHistoryKnown?specialHistory.filter(x=>String(x.table)===String(t)&&!x.correctedBy):[];const send=rows.some(x=>x.kind==='送り指名'),drink=rows.some(x=>x.kind==='飲み直し');return '<button type="button" class="'+(active?(specialTable===t?'chosen':'occupied'):'')+'" onclick="chooseSpecialTable(\''+t+'\')" '+(!active?'disabled':'')+' style="'+(send&&drink?'background:linear-gradient(135deg,#245239,#24466b);color:white':send?'background:#245239;color:white':drink?'background:#24466b;color:white':'')+'">'+esc(specialTableLabel(t))+'<small class="table-state">'+(!tablePresenceKnown?'未取得':!active?'受付なし':!send&&!drink?'受付済み':'登録あり')+'</small>'+(send?'<small style="display:block;color:#d1fae5;font-size:11px">送り登録済（本日）</small>':'')+(drink?'<small style="display:block;color:#dbeafe;font-size:11px">飲み直し登録済（本日）</small>':'')+'</button>'}).join('');
+ renderSpecialCastButtons();
+}
+function chooseSpecialTable(table){
+ if(!tablePresenceKnown||!tablePresence[table])return;
+ specialTable=table;specialCastId='';specialKind='';specialCorrectionId='';
+ document.getElementById('specialResult').textContent='';
+ renderSpecialCasts();
+ document.getElementById('specialCastStep').scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+async function closeSpecialTable(){
+ if(!specialTable||!tablePresence[specialTable])return;
+ if(!confirm(specialTableLabel(specialTable)+'のお客様が退店しましたか？\nこの席の送り・飲み直しを無効にします。'))return;
+ const pin=document.getElementById('specialPin').value.trim()||staffPinCache||inAppNotifyPin||prompt('スタッフPIN（4桁）を入力してください');
+ if(!pin)return;
+ try{await callApi('/photo/table-close',{table:specialTable,pin});specialTable='';specialCastId='';specialKind='';document.getElementById('specialResult').textContent='退店処理を完了しました';await refreshTablePresence()}
+ catch(e){alert('退店処理に失敗しました：'+e.message)}
+}
+function renderSpecialCastButtons(){
+ const step=document.getElementById('specialCastStep'),el=document.getElementById('specialCastButtons');if(!step)return;
+ step.classList.toggle('hide',!specialTable);
+ if(!specialTable){document.getElementById('specialActionStep').classList.add('hide');return}
+ document.getElementById('specialChosenTable').textContent='② '+specialTableLabel(specialTable)+'：キャストを選択';
+ const casts=(remoteLoaded?remoteCasts:db.casts).filter(c=>c.active!==false);
+ el.style.gridTemplateColumns='repeat(2,minmax(0,1fr))';
+ el.innerHTML=casts.map(c=>'<button type="button" class="'+(String(c.id)===specialCastId?'chosen':'')+'" data-cast="'+esc(c.id)+'">'+esc(c.name)+(attendance[String(c.id)]===false?' <small style="color:#aaa;margin-left:8px">休み</small>':'')+'</button>').join('')||'<p class="muted">選択できるキャストがいません</p>';
+ el.querySelectorAll('button[data-cast]').forEach(btn=>btn.addEventListener('click',()=>chooseSpecialCast(btn.dataset.cast)));
+ const chosen=casts.find(c=>String(c.id)===specialCastId);
+ const action=document.getElementById('specialActionStep');
+ action.classList.toggle('hide',!chosen);
+ if(chosen){document.getElementById('specialChosenCast').textContent='③ '+chosen.name+'：通知内容を選択';renderSpecialActions()}
+}
+function chooseSpecialCast(id){specialCastId=id;if(!specialCorrectionId)specialKind='';renderSpecialCastButtons();document.getElementById('specialActionStep').scrollIntoView({block:'nearest',behavior:'smooth'})}
+function chooseSpecialKind(kind){if(specialCorrectionId&&kind!==specialKind)return alert('変更時は登録種類を変えず、担当キャストを変更してください');specialKind=kind;const el=document.getElementById('specialDrinkCast');if(kind==='送り指名→飲み直し'){el.innerHTML=(remoteLoaded?remoteCasts:db.casts).filter(c=>c.active!==false).map(c=>'<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>').join('');el.value=specialCastId;}renderSpecialActions()}
+function renderSpecialActions(){
+ document.querySelectorAll('#specialActionStep .special-action-grid button').forEach((b,i)=>b.classList.toggle('chosen',specialKind===['送り指名','飲み直し','送り指名→飲み直し'][i]));
+ const cast=(remoteLoaded?remoteCasts:db.casts).find(c=>String(c.id)===specialCastId);
+ const combined=specialKind==='送り指名→飲み直し';const drinkSelect=document.getElementById('specialDrinkCast');document.getElementById('specialDrinkCastLabel').classList.toggle('hide',!combined);if(combined&&!drinkSelect.options.length){drinkSelect.innerHTML=(remoteLoaded?remoteCasts:db.casts).filter(c=>c.active!==false).map(c=>'<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>').join('');drinkSelect.value=specialCastId;}const drink=(remoteLoaded?remoteCasts:db.casts).find(c=>String(c.id)===drinkSelect.value);
+ document.getElementById('specialChoiceSummary').textContent=combined&&cast&&drink?'送信内容：'+specialTableLabel(specialTable)+'／送り：'+cast.name+' → 飲み直し：'+drink.name:specialKind&&cast?'送信内容：'+specialTableLabel(specialTable)+'／'+cast.name+'／'+specialKind:'送り指名か飲み直しを選んでください';
+ document.getElementById('specialSend').disabled=!specialKind||specialSending;document.getElementById('specialSend').textContent=specialCorrectionId?'🔄 変更を確定する':'✓ 登録確定';
+}
+let specialSending=false;
+async function sendSpecialNotify(){
+ if(specialSending)return;
+ const out=document.getElementById('specialResult');
+ const cast=(remoteLoaded?remoteCasts:db.casts).find(c=>String(c.id)===specialCastId);
+ if(!tablePresenceKnown||!tablePresence[specialTable])return alert('新規受付状況を確認できません。再取得してください');
+ if(!specialTable||!cast||!specialKind)return alert('席・キャスト・登録内容を選択してください');
+ const combined=specialKind==='送り指名→飲み直し';
+ const drink=(remoteLoaded?remoteCasts:db.casts).find(c=>String(c.id)===document.getElementById('specialDrinkCast').value);
+ if(combined&&!drink)return alert('飲み直し担当を選択してください');
+ const pin=document.getElementById('specialPin').value.trim()||staffPinCache||inAppNotifyPin||'';
+ if(!( /^\d{4}$/.test(pin)||pin==='firebase-session'&&window.kissFirebaseAuth?.currentUser))return alert('スタッフPINを入力してください');
+ const payload={pin,table:specialTable,kind:specialKind,castId:String(cast.id),sendCastId:String(cast.id),drinkCastId:String(combined?drink.id:cast.id),correctionId:specialCorrectionId};
+ if(!confirm(specialTableLabel(payload.table)+'／'+cast.name+'／'+payload.kind+(combined?'／飲み直し：'+drink.name:'')+' を登録しますか？'))return;
+ specialSending=true;renderSpecialActions();out.textContent='登録中…';
+ try{
+ const data=await callApi('/photo/special-notify',payload);
+ if(data.lineSent!==false||!Array.isArray(data.added))throw Error('新しい登録APIの応答を確認できません。履歴を確認してください');
+ const added=data.added,skipped=data.skipped||[];
+ const message=['【CLUB KISS 登録】',specialTableLabel(payload.table),...added.map(x=>x.kind+'：'+x.castName)].join('\n');
+ out.textContent=added.length?'✓ 登録完了：'+added.map(x=>x.kind+' '+x.castName).join('／'):'登録済みのため追加なし';
+ if(skipped.length)out.append('（登録済み：'+skipped.join('・')+'）');
+ if(added.length){const b=document.createElement('button');b.type='button';b.textContent='内容をコピーする';b.onclick=async()=>{try{await navigator.clipboard.writeText(message);b.textContent='✓ コピー済み'}catch(e){prompt('内容をコピーしてください',message)}};out.appendChild(document.createElement('br'));out.appendChild(b);}
+ specialCorrectionId='';specialKind='';document.getElementById('specialHistoryPin').value=pin;await loadSpecialHistory();
+ }catch(e){out.textContent='登録結果を確認できません：'+e.message+'。再登録前に履歴を確認してください'}
+ finally{specialSending=false;renderSpecialActions()}
+}
+
+let specialHistory=[],specialHistoryKnown=false;
+async function loadSpecialHistory(){
+ const pin=document.getElementById('specialHistoryPin').value.trim()||document.getElementById('specialPin').value.trim()||staffPinCache;
+ const out=document.getElementById('specialHistoryList');
+ if(!( /^\d{4}$/.test(pin)||pin==='firebase-session'&&window.kissFirebaseAuth?.currentUser)){out.textContent='履歴を表示するにはスタッフPINを入力してください';return}
+ try{const data=await callApi('/photo/special-history',{pin});specialHistory=data.history||[];specialHistoryKnown=true;renderSpecialCasts();
+  const latest=specialHistory.filter(x=>!x.correctedBy).reverse();
+  out.innerHTML=latest.map(x=>'<div class="special-history-row"><div><b>'+esc(specialTableLabel(x.table))+'／'+esc(x.castName)+'／'+esc(x.kind)+'</b><p class="muted">'+new Date(x.time).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'})+(x.correctionOf?'（変更済み）':'')+'</p></div><button type="button" data-edit="'+esc(x.id)+'">変更する</button></div>').join('')||'<p class="muted">本日の送信履歴はありません</p>';
+  out.querySelectorAll('button[data-edit]').forEach(btn=>btn.addEventListener('click',()=>editSpecialHistory(btn.dataset.edit)));
+ }catch(e){specialHistoryKnown=false;renderSpecialCasts();out.textContent='履歴を取得できません：'+e.message}
+}
+function editSpecialHistory(id){
+ const x=specialHistory.find(h=>h.id===id);
+ if(!x||!tablePresenceKnown||!tablePresence[x.table])return alert('この席は退店済みか受付がありません');
+ specialTable=x.table;specialCastId=x.castId;specialKind=x.kind;specialCorrectionId=x.id;
+ renderSpecialCasts();renderSpecialActions();
+ document.getElementById('specialResult').textContent='変更中：'+specialTableLabel(x.table)+'／'+x.castName+'／'+x.kind+'。キャストまたは通知内容を変更して送信してください';
+ document.getElementById('specialActionStep').scrollIntoView({block:'center',behavior:'smooth'});
+}
+function renderAttendance(){
+ const el=document.getElementById('attendanceList');if(!el)return;
+ const casts=remoteLoaded?remoteCasts:db.casts;
+ el.innerHTML=casts.map(c=>'<div class="row" style="justify-content:space-between;border-bottom:1px solid #493b23;padding:8px 0"><b>'+esc(c.name)+'</b><select data-id="'+esc(c.id)+'" aria-label="'+esc(c.name)+'の出勤状況" style="width:145px;max-width:48%;min-height:48px;font-size:17px;padding:9px;background:#242017;color:#f5e8c9;border:2px solid #b99545;border-radius:10px" onchange="markAttendanceDirty()"><option value="true"'+(attendance[String(c.id)]!==false?' selected':'')+'>出勤</option><option value="false"'+(attendance[String(c.id)]===false?' selected':'')+'>休み</option></select></div>').join('')||'<p>登録キャストがありません。</p>';
+ el.querySelectorAll('select[data-id]').forEach(select=>{const b=document.createElement('button');b.type='button';b.className='attendance-toggle';select.hidden=true;const update=()=>{b.textContent=select.value==='true'?'出勤 ✓':'休み';b.dataset.on=select.value;b.setAttribute('aria-pressed',String(select.value==='true'))};b.onclick=()=>{select.value=select.value==='true'?'false':'true';update();markAttendanceDirty()};select.addEventListener('change',update);select.after(b);update()});updateAttendanceCount();
+}
+let staffPinCache='';
+function getStaffPin(){
+ if(staffPinCache)return staffPinCache;
+ // Cached PIN is restored only after unifiedStaffLogin verifies it.
+ const field=document.getElementById('unifiedStaffPin');if(field){document.getElementById('unifiedStaffAuth').scrollIntoView({block:'center'});field.focus()}return '';
+}
+function setAllAttendance(value){if(document.getElementById('confirmAttendance').disabled)return;document.querySelectorAll('#attendanceList select[data-id]').forEach(el=>{el.value=String(value);el.nextElementSibling?.classList.contains('attendance-toggle')&&el.dispatchEvent(new Event('change'))});markAttendanceDirty()}
+function updateAttendanceCount(){const list=[...document.querySelectorAll('#attendanceList select[data-id]')];document.getElementById('attendanceCount').textContent='出勤 '+list.filter(x=>x.value==='true').length+'名 ／ 休み '+list.filter(x=>x.value==='false').length+'名'}
+function markAttendanceDirty(){document.getElementById('attendanceList').dataset.dirty='1';updateAttendanceCount();document.getElementById('attendanceResult').textContent='未確定の変更があります。確定ボタンを押してください。'}
+async function loadAttendance(){
+ if(document.getElementById('attendanceList').dataset.dirty==='1')return;
+ try{const data=await fetch(API+'/photo/casts',{cache:'no-store'}).then(r=>r.json());if(document.getElementById('attendanceList').dataset.dirty==='1')return;if(data.error)throw Error(data.error);attendance=data.attendance||{};attendanceDate=data.date;renderAttendance();document.getElementById('attendanceResult').textContent=''}catch(e){document.getElementById('attendanceResult').textContent='読み込み失敗：'+e.message}
+}
+async function saveAttendance(){
+ const pin=String(staffPinCache||document.getElementById('attendancePin').value||getStaffPin()||'').trim();
+ const out=document.getElementById('attendanceResult');
+ if(!( /^\d{4}$/.test(pin)||pin==='firebase-session'&&window.kissFirebaseAuth?.currentUser)){out.textContent='確定用スタッフPINを4桁入力してください';document.getElementById('attendancePin').scrollIntoView({block:'center'});document.getElementById('attendancePin').focus();return}
+ const button=document.getElementById('confirmAttendance');
+ const choices=[...document.querySelectorAll('#attendanceList select[data-id]')].map(el=>({id:el.dataset.id,attending:el.value==='true'}));
+ if(!choices.length){out.textContent='キャスト一覧を読み込めませんでした';return}
+ if(attendanceDate!==businessDay(Date.now())){out.textContent='営業日が切り替わりました。未確定の変更を確認し、再読み込みしてから設定してください。';return}
+ const toggles=[...document.querySelectorAll('#attendanceList .attendance-toggle')];toggles.forEach(b=>b.disabled=true);
+ button.disabled=true;out.textContent='出勤状況を確定中…';
+ try{
+  const data=await callApi('/photo/attendance',{pin,updates:choices})
+  attendance=data.attendance||{};attendanceDate=data.date;staffPinCache=pin;delete document.getElementById('attendanceList').dataset.dirty;renderAttendance();render();
+  out.textContent='✓ 本日の出勤状況を確定しました（'+attendanceDate+'）';
+ }catch(e){out.textContent='確定失敗：'+e.message+'。スタッフPINを確認してください。'}
+ finally{button.disabled=false;toggles.forEach(b=>b.disabled=false)}
+}
+let refreshingRequests=false;async function refreshRequests(){if(refreshingRequests)return;const pin=staffPinCache||getStaffPin();if(!( /^\d{4}$/.test(pin)||pin==='firebase-session'&&window.kissFirebaseAuth?.currentUser)){document.getElementById('notifyResult').textContent='スタッフPINを入力すると受付が表示されます';return}refreshingRequests=true;const requestUid=window.kissFirebaseAuth?.currentUser?.uid;try{const data=await callApi('/photo/requests',{pin});if(pin==='firebase-session'&&(!requestUid||window.kissFirebaseAuth?.currentUser?.uid!==requestUid||staffPinCache!==pin))return;if(!Array.isArray(data.requests))throw Error('受付情報の形式が不正です');remoteRequests=data.requests;sharedMode=true;await Promise.all([loadAttendance(),syncServiceLogs(pin)]);document.getElementById('notifyResult').textContent='最新の受付を表示しています';render();renderSchedule();renderFloorBoard();renderLiveSchedule()}catch(e){document.getElementById('notifyResult').textContent=e.message}finally{refreshingRequests=false}}
+function openRequestEdit(id){
+ const r=remoteRequests.find(x=>x.id===id),area=document.getElementById('requestEditor');if(!r)return;
+ const casts=remoteLoaded?remoteCasts:db.casts;
+ area.innerHTML='<div class="panel"><h3>✏️ '+esc(r.table)+'卓の受付を修正</h3><p class="muted">①変更したい項目を選ぶ → ②保存する。変更しない項目はそのままでOKです。<br>保存後はタイムテーブルを再作成します（LINEへの再通知なし）。</p><label>① 変更後の卓番号<select id="editTable">'+seatTableOptions(String(r.table||''))+'</select></label><label>② お客様の人数<input id="editParty" type="number" min="1" max="20" value="'+(r.partySize||1)+'"></label><p><b>③ 写真指名キャストを選び直す（最大3名）</b><br><small>チェックが付いているキャストが現在の指名です。</small></p>'+casts.filter(c=>c.active!==false).map(c=>'<label class="edit-cast"><input type="checkbox" value="'+esc(c.id)+'" '+((r.ids||[]).map(String).includes(String(c.id))?'checked':'')+'> '+esc(c.name)+'</label>').join('')+'<button data-id="'+esc(id)+'" onclick="saveRequestEdit(this.dataset.id)">✓ 修正を保存</button><button class="danger" onclick="document.getElementById(\'requestEditor\').innerHTML=\'\'">閉じる</button><p id="editResult"></p></div>';
+ area.scrollIntoView({behavior:'smooth',block:'start'});
+}
+async function saveRequestEdit(id){
+ const pin=staffPinCache||getStaffPin();if(!pin)return;
+ const area=document.getElementById('requestEditor'),out=document.getElementById('editResult');
+ const table=document.getElementById('editTable').value,partySize=Number(document.getElementById('editParty').value),ids=[...area.querySelectorAll('.edit-cast input:checked')].map(x=>x.value);
+ if(!managedTables.includes(table)||!Number.isInteger(partySize)||partySize<1||partySize>20||ids.length<1||ids.length>3){out.textContent='卓番号・人数・指名1〜3名を確認してください';return}
+ const original=remoteRequests.find(r=>String(r.id)===String(id)),moving=original&&String(original.table)!==table;
+ if(!confirm(moving?'写真指名と接客タイマーを '+original.table+'卓 → '+table+'卓へ移動します。注文管理・会計は別途移動が必要です。':'受付内容を修正してタイムテーブルを再作成します。LINEへ再通知しません。よろしいですか？'))return;
+ if(area.dataset.saving==='1')return;area.dataset.saving='1';try{await callApi('/photo/edit',{pin,id,table,partySize,ids});staffPinCache=pin;out.textContent=moving?'✓ 写真指名の卓移動完了。注文管理・会計の移動も確認してください。':'✓ 修正を保存しました';if(moving){const link=document.createElement('a');link.href='../club-kiss-last-order/';link.target='_blank';link.rel='noopener';link.textContent=' 注文管理を開く';out.append(link)}await refreshRequests()}catch(e){out.textContent='修正失敗：'+e.message}finally{delete area.dataset.saving}
+}
+async function changeStatus(id,status){const pin=getStaffPin();if(!( /^\d{4}$/.test(pin)||pin==='firebase-session'&&window.kissFirebaseAuth?.currentUser))return alert('スタッフPINを入力してください');if(confirming)return;const item=remoteRequests.find(r=>String(r.id)===String(id));if(!item)return alert('受付を更新してください');if(!confirm((item.names||[]).join('・')+' の指名を'+(status==='done'?'確定':'取消')+'しますか？'))return;confirming=true;try{await callApi('/photo/status',{pin,id,status});if(status==='cancel'){try{await callApi('/photo/shared-reset',{pin,table:item.table})}catch(resetError){alert('受付は取消しましたが、QRの選択リセットに失敗しました：'+resetError.message+'\n席管理から写真指名をリセットしてください')}}await refreshRequests()}catch(e){alert(e.message)}finally{confirming=false}}
+async function login(){if(document.getElementById('pin').value!=='5678')return alert('暗証番号が違います');unlocked=true;document.getElementById('adminLogin').classList.add('hide');document.getElementById('adminContent').classList.remove('hide');await loadCasts();showSalesRankFields();checkSalesSystem();render()}function logout(){unlocked=false;document.getElementById('adminLogin').classList.remove('hide');document.getElementById('adminContent').classList.add('hide');document.getElementById('pin').value=''}async function compressPhoto(file){return new Promise((resolve,reject)=>{if(!file.type.startsWith('image/'))return reject(Error('画像ファイルを選んでください'));const reader=new FileReader();reader.onerror=()=>reject(Error('読み込みに失敗'));reader.onload=()=>{const img=new Image();img.onerror=()=>reject(Error('画像を開けません'));img.onload=()=>{const scale=Math.min(1,900/Math.max(img.width,img.height));const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);resolve(canvas.toDataURL('image/jpeg',0.68))};img.src=reader.result};reader.readAsDataURL(file)})}
+async function readPhotos(files){const list=[...files];if(list.length>10)throw Error('一度に選べるのは10枚までです');return Promise.all(list.map(compressPhoto))}
+async function addCast(){const name=document.getElementById('name').value.trim();if(!name)return alert('名前を入力してください');try{const photos=await readPhotos(document.getElementById('photoInput').files);const c={id:String(Date.now()),name,bio:document.getElementById('bio').value,photos,active:true};if(remoteLoaded){remoteCasts.push(c)}else{db.casts.push(c);save()}document.getElementById('name').value='';document.getElementById('bio').value='';document.getElementById('photoInput').value='';render()}catch(e){alert(e.message)}}
+function findEditableCast(id){return (remoteLoaded?remoteCasts:db.casts).find(c=>String(c.id)===String(id))}
+function saveCastDetails(id){const c=findEditableCast(id);if(!c)return;const name=document.querySelector('[data-cast-name="'+CSS.escape(String(id))+'"]').value.trim(),bio=document.querySelector('[data-cast-bio="'+CSS.escape(String(id))+'"]').value;if(!name)return alert('名前を入力してください');c.name=name;c.bio=bio;const birthMonth=document.querySelector('[data-cast-birth-month="'+CSS.escape(String(id))+'"]')?.value||'',birthDay=document.querySelector('[data-cast-birth-day="'+CSS.escape(String(id))+'"]')?.value||'';if((birthMonth&&!birthDay)||(!birthMonth&&birthDay))return alert('誕生日は月と日を両方選んでください');if(birthMonth&&birthDay){const m=Number(birthMonth),d=Number(birthDay);if(d>new Date(2024,m,0).getDate())return alert('存在しない日付です')}c.birthday=birthMonth&&birthDay?birthMonth+'-'+birthDay:'';const no=document.querySelector('[data-cast-no="'+CSS.escape(String(id))+'"]');if(no)c.noOverride=no.value===''?null:Number(no.value);const role=document.querySelector('[data-cast-role="'+CSS.escape(String(id))+'"]');if(role)c.role=role.value==='officer'?'officer':'general';render();document.getElementById('publishResult').textContent='変更を反映するには上の「一括保存して公開」を押してください'}
+async function addPhotos(id,input){const c=findEditableCast(id);if(!c)return;const old=c.photos?.length?c.photos:(c.photo?[c.photo]:[]);try{if(old.length+input.files.length>10)throw Error('1人につき最大10枚です');const photos=await readPhotos(input.files);c.photos=[...old,...photos];delete c.photo;render();document.getElementById('publishResult').textContent='写真を追加しました。「お客様へ公開」で反映してください'}catch(e){alert(e.message)}}
+function removePhoto(id,index){if(!confirm('この写真を削除しますか？'))return;const c=findEditableCast(id);if(!c)return;const photos=[...(c.photos?.length?c.photos:(c.photo?[c.photo]:[]))];photos.splice(index,1);c.photos=photos;delete c.photo;render();document.getElementById('publishResult').textContent='写真を削除しました。「お客様へ公開」で反映してください'}
+function toggleActive(id){const c=findEditableCast(id);if(!c)return;c.active=c.active===false;render();document.getElementById('publishResult').textContent='表示設定を変更しました。「お客様へ公開」で反映してください'}
+function deleteCast(id){if(!confirm('このキャストを削除しますか？'))return;if(remoteLoaded)remoteCasts=remoteCasts.filter(c=>String(c.id)!==String(id));else db.casts=db.casts.filter(c=>String(c.id)!==String(id));render();document.getElementById('publishResult').textContent='削除を反映するには「お客様へ公開」を押してください'}
+try{const staffEntry=location.pathname.endsWith('/staff.html')||new URLSearchParams(location.search).get('mode')==='staff';document.body.classList.add(staffEntry?'staff-entry':'customer-entry');show(staffEntry?'staff':'customer');initQrTable();if(!staffEntry&&tableNumber){pingTablePresence();setInterval(pingTablePresence,60000)}if(staffEntry){initStaffView();loadAttendance();}setInterval(()=>{if(!document.getElementById('staff').classList.contains('hide')&&staffPinCache)refreshRequests();syncSharedState()},3500);if(inAppNotifyPin)refreshInAppNotifications();setInterval(()=>{if(inAppNotifyPin)refreshInAppNotifications()},5000);setInterval(()=>{if(document.body.classList.contains("staff-special-focus")){refreshTablePresence();if(document.getElementById("specialHistoryPin").value.trim()||document.getElementById("specialPin").value.trim()||staffPinCache)loadSpecialHistory()}},15000)}catch(e){document.getElementById('sent').textContent='表示エラー：'+e.message;console.error(e)}
+
+const unifiedPinIds=["notifyPin","specialPin","specialHistoryPin","attendancePin","salesPin","seatPin","publishPin"];
+function applyUnifiedPin(pin){
+ staffPinCache=pin;inAppNotifyPin=pin;
+ unifiedPinIds.forEach(id=>{const field=document.getElementById(id);if(field)field.value=pin==='firebase-session'?'':pin});
+ document.getElementById('unifiedPinLabel').style.display=pin?'none':'';
+ document.getElementById('unifiedLogin').style.display=pin?'none':'';
+ document.getElementById('unifiedLogout').hidden=!pin;
+ document.getElementById('unifiedStaffAuth').classList.toggle('pin-authenticated',!!pin);document.getElementById('unifiedStatus').textContent=pin?'✓ 認証済み：各機能のPIN入力は不要です':'最初に1回だけ認証してください。';
+ document.getElementById('staffNotifyPinControls').style.display='none';
+}
+function focusStaffPin(){const panel=document.getElementById('unifiedStaffAuth'),input=document.getElementById('unifiedStaffPin');panel.hidden=false;panel.style.setProperty('display','block','important');if(!staffPinCache){applyUnifiedPin('');input.disabled=false;input.readOnly=false;panel.scrollIntoView({block:'center'});input.focus();if(!input.getClientRects().length||document.activeElement!==input){const v=window.prompt('スタッフPIN（4桁）を入力してください');if(v!==null){input.value=v;unifiedStaffLogin()}}}else{panel.scrollIntoView({block:'center'});refreshTablePresence()}}
+async function unifiedStaffLogin(){
+ const input=document.getElementById('unifiedStaffPin'),out=document.getElementById('unifiedStatus'),pin=input.value.trim(),btn=document.getElementById('unifiedLogin');
+ if(!( /^\d{4}$/.test(pin)||pin==='firebase-session'&&window.kissFirebaseAuth?.currentUser)){out.textContent='4桁のPINを入力してください';return}
+ btn.disabled=true;
+ try{const verified=await callApi('/photo/requests',{pin});if(!Array.isArray(verified.requests))throw Error('受付情報を確認できません');sessionStorage.setItem('kiss_staff_pin',pin);sessionStorage.setItem('kiss_staff_notify_pin',pin);applyUnifiedPin(pin);input.value='';refreshRequests();refreshInAppNotifications();refreshTablePresence();if(document.body.classList.contains('staff-manual-focus'))openManualVisits()}catch(e){sessionStorage.removeItem('kiss_notify_pin');sessionStorage.removeItem('kiss_staff_pin');sessionStorage.removeItem('kiss_staff_notify_pin');applyUnifiedPin('');out.textContent='認証失敗：'+e.message}finally{btn.disabled=false}
+}
+async function unifiedStaffLogout(){
+ const wasFirebase=!!window.kissFirebaseAuth?.currentUser;
+ sessionStorage.removeItem('kiss_notify_pin');sessionStorage.removeItem('kiss_staff_pin');sessionStorage.removeItem('kiss_staff_notify_pin');applyUnifiedPin('');document.getElementById('unifiedStaffPin').value='';if(wasFirebase){try{await window.kissFirebaseSignOut();localStorage.setItem('kiss_global_logout_v1',String(Date.now()))}catch(e){document.getElementById('unifiedStatus').textContent='ログアウト失敗：'+e.message;return}}location.reload();
+}
+if(document.body.classList.contains('staff-entry')){
+ applyUnifiedPin('');
+ const saved=sessionStorage.getItem('kiss_staff_pin')||sessionStorage.getItem('kiss_staff_notify_pin')||sessionStorage.getItem('kiss_notify_pin')||'';
+ if(/^\d{4}$/.test(saved)){document.getElementById('unifiedStaffPin').value=saved;unifiedStaffLogin()}
+}
+
+let manualEditId='',manualReady=false,manualCreateId='',manualLoadSeq=0;
+function manualDate(){return businessDay(Date.now())}
+function manualStatus(t){document.getElementById('manualStatus').textContent=t}
+async function openManualVisits(){
+ const day=document.getElementById('manualDay');if(!day.value)day.value=manualDate();day.max=manualDate();
+ await loadCasts();
+ const casts=(remoteLoaded?remoteCasts:db.casts).filter(c=>c.active!==false);
+ document.getElementById('manualTable').innerHTML=seatTableOptions('');
+ const options='<option value="">なし・未確定</option>'+casts.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>').join('');
+ for(const id of ['manualSend','manualDrink'])document.getElementById(id).innerHTML=options;
+ document.getElementById('manualPhotoCasts').innerHTML=casts.map(c=>'<label><input type="checkbox" value="'+esc(c.id)+'">'+esc(c.name)+'</label>').join('');
+ await loadManualVisits();
+}
+async function loadManualVisits(){
+ const seq=++manualLoadSeq,date=document.getElementById('manualDay').value;manualReady=false;document.getElementById('manualSave').disabled=true;resetManualVisit();document.getElementById('manualVisitList').textContent='読み込み中…';
+ const pin=staffPinCache;if(!pin){manualStatus('先にスタッフ認証をしてください');return}
+ try{const d=await callApi('/photo/visit-history',{pin,date});if(seq!==manualLoadSeq||date!==document.getElementById('manualDay').value)return;if(!Array.isArray(d.requests)||!Array.isArray(d.history))throw Error('未対応の応答です');d.visits=d.requests.filter(v=>v.status!=='cancel').map(v=>{const h=d.history.filter(x=>!x.correctedBy&&x.requestId===v.id);const a=h.find(x=>x.kind==='送り指名'),b=h.find(x=>x.kind==='飲み直し');return {...v,specialRevision:JSON.stringify(h.map(x=>[x.id,x.castId,x.kind]).sort()),sendCastId:a?.castId,sendName:a?.castName,drinkCastId:b?.castId,drinkName:b?.castName}});d.visits.push(...(Array.isArray(d.manualVisits)?d.manualVisits.map(v=>({...v,manual:true})):[]));manualReady=d.manualStorage===true&&d.manualGuestVersion===2;document.getElementById('manualSave').disabled=!manualReady;manualStatus(manualReady?'実績を読み込みました':'個別実績保存APIが未更新です。Workerの公開後に再読み込みしてください。');const host=document.getElementById('manualVisitList');host.replaceChildren();for(const v of d.visits.sort((a,b)=>Number(a.time)-Number(b.time))){const row=document.createElement('div');row.className='panel';const p=document.createElement('p');p.textContent=(Number.isFinite(Number(v.time))?new Date(Number(v.time)).toLocaleTimeString('ja-JP',{timeZone:'Asia/Tokyo',hour:'2-digit',minute:'2-digit',hour12:false})+' / ':'')+v.table+'卓 / '+v.partySize+'名 / '+(v.guests?v.guests.map((g,i)=>(i+1)+'人目：'+(g.names||[]).join('・')+' / 新規指名 '+(g.newName||'なし')+' / 送り '+(g.sendName||'なし')+' / 飲み直し '+(g.drinkName||'なし')).join(' ｜ '):(v.rankingNomination?.kind==='new'?'新規指名：'+v.rankingNomination.name:(v.names||[]).join('・')))+' / 送り：'+(v.sendName||'なし')+' / 飲み直し：'+(v.drinkName||'なし');const b=document.createElement('button');b.textContent=v.manual?'訂正':'送り・飲み直しを訂正';b.disabled=!manualReady;b.onclick=()=>v.manual?editManualVisit(v):editPastSpecial(v,date);row.append(p,b);if(!v.manual&&manualReady){const change=document.createElement('button');change.textContent='来店区分を訂正';change.onclick=()=>editNominationKind(v,date);row.append(change)}if(v.manual&&manualReady){const del=document.createElement('button');del.type='button';del.textContent='削除';del.style.cssText='background:#512525;color:#ffd9d9;border:1px solid #a65b5b;margin-left:10px';del.onclick=async()=>{if(!confirm(date+' '+v.table+'卓 '+v.partySize+'名の手動登録実績を削除しますか？ ランキングからも除外されます。'))return;del.disabled=true;try{const result=await callApi('/photo/visit-delete',{pin:staffPinCache,id:v.id,date,revision:v.revision});if(!result.ok||result.lineSent!==false)throw Error('削除結果を確認できません');await loadManualVisits();manualStatus('実績を削除しました')}catch(e){manualStatus('削除失敗：'+e.message);del.disabled=false}};row.append(del)}host.append(row)}if(!d.visits.length)host.textContent='登録済み実績なし'}catch(e){if(seq!==manualLoadSeq)return;document.getElementById('manualVisitList').textContent='実績を取得できませんでした';manualStatus('保存機能未接続または通信エラー：'+e.message)}
+}
+function editNominationKind(v,date){
+ const dialog=document.createElement('dialog');dialog.className='rank-detail-dialog';
+ const title=document.createElement('h3');title.textContent=date+' ／ '+v.table+'卓 来店区分訂正';dialog.append(title);
+ const known=v.rankingGuests|| (v.rankingNomination?.kind==='new'?[{kind:'new',ids:[v.rankingNomination.castId]}]:Array.isArray(v.guestSelections)&&v.guestSelections.length===Number(v.partySize)?v.guestSelections.map(ids=>({kind:'photo',ids})):Number(v.partySize)===1?[{kind:'photo',ids:v.ids||[]}]:null);
+ const note=document.createElement('p');note.textContent=known?'ランキングのみ訂正します。LINE通知・接客順は変更しません。':'元の個別指名が不明です。全員分を確認して入力してください。';dialog.append(note);
+ const fields=[];
+ for(let i=0;i<Number(v.partySize);i++){
+ const panel=document.createElement('div');panel.className='panel';const h=document.createElement('h4');h.textContent='お客様 '+(i+1)+'人目';panel.append(h);
+ const kind=document.createElement('select');kind.append(new Option('区分を選択',''),new Option('写真指名','photo'),new Option('新規指名','new'),new Option('指名なし','none'));kind.value=known?.[i]?.kind||'';
+ const picks=Array.from({length:3},(_,j)=>{const sel=document.createElement('select');sel.append(new Option('なし',''));for(const c of (remoteLoaded?remoteCasts:db.casts))sel.append(new Option(c.name,String(c.id)));const id=String(known?.[i]?.ids?.[j]||'');if(id&&![...sel.options].some(o=>o.value===id))sel.append(new Option('登録外キャスト '+id,id));sel.value=id;return sel});
+ const update=()=>picks.forEach((p,j)=>{p.hidden=kind.value==='none'||!kind.value||kind.value==='new'&&j>0});kind.onchange=update;update();panel.append(kind,...picks);dialog.append(panel);fields.push({kind,picks});
+ }
+ const save=document.createElement('button');save.textContent='保存';const close=document.createElement('button');close.textContent='閉じる';close.onclick=()=>dialog.close();
+ save.onclick=async()=>{save.disabled=true;try{const guests=fields.map(({kind,picks})=>({kind:kind.value,ids:picks.slice(0,kind.value==='photo'?3:kind.value==='new'?1:0).map(p=>p.value).filter(Boolean)}));const result=await callApi('/photo/nomination-guests-edit',{pin:staffPinCache,id:v.id,date,expected:JSON.stringify(v.rankingGuests||null),guests});if(!result.ok)throw Error('保存できません');dialog.close();await loadManualVisits()}catch(e){note.textContent=e.message;save.disabled=false}};
+ dialog.append(save,close);dialog.onclose=()=>dialog.remove();document.body.append(dialog);dialog.showModal();
+}
+function editPastSpecial(v,date){
+ const dialog=document.createElement('dialog');dialog.style.cssText='background:#191919;color:#f5e8c9;border:1px solid #b99545;border-radius:12px;width:min(90%,420px);box-sizing:border-box;padding:20px';
+ const title=document.createElement('h3');title.textContent=date+' ／ '+v.table+'卓の実績訂正';dialog.append(title);
+ const selects=[];
+ for(const [label,value] of [['送り指名',v.sendCastId],['飲み直し',v.drinkCastId]]){
+  const l=document.createElement('label');l.textContent=label;const sel=document.createElement('select');sel.style.cssText='display:block;width:100%;margin:8px 0 16px;font-size:16px';sel.append(new Option('なし',''));
+  for(const c of (remoteLoaded?remoteCasts:db.casts))sel.append(new Option(c.name,String(c.id)));
+  if(value&&![...sel.options].some(o=>o.value===String(value)))sel.append(new Option('登録外のキャスト',String(value)));
+  sel.value=value||'';l.append(sel);dialog.append(l);selects.push(sel);
+ }
+ const note=document.createElement('p');note.textContent='LINEへの再通知はありません。';dialog.append(note);
+ const save=document.createElement('button');save.textContent='訂正を保存';const cancel=document.createElement('button');cancel.textContent='キャンセル';cancel.onclick=()=>dialog.close();
+ save.onclick=async()=>{if(!confirm('過去の送り・飲み直し実績を訂正しますか？'))return;save.disabled=true;try{const result=await callApi('/photo/past-special-edit',{pin:staffPinCache,id:v.id,date,revision:v.specialRevision,sendCastId:selects[0].value,drinkCastId:selects[1].value});if(!result.ok||result.lineSent!==false)throw Error('保存結果を確認できません');dialog.close();await loadManualVisits()}catch(e){note.textContent='保存失敗：'+e.message;save.disabled=false}};
+ dialog.append(save,cancel);dialog.onclose=()=>dialog.remove();document.body.append(dialog);dialog.showModal();
+}
+function readManualGuests(){return [...document.querySelectorAll('#manualGuests .guest-entry')].map(row=>({newCastId:row.querySelector('.guest-new').value,ids:[...row.querySelectorAll('input:checked')].map(x=>x.value),sendCastId:row.querySelector('.guest-send').value,drinkCastId:row.querySelector('.guest-drink').value}))}
+function renderManualGuests(values=readManualGuests()){
+ const host=document.getElementById('manualGuests'),n=Math.min(20,Math.max(1,Number(document.getElementById('manualPeople').value)||1));
+ const checks=document.getElementById('manualPhotoCasts').innerHTML,options=document.getElementById('manualSend').innerHTML;
+ host.replaceChildren();
+ for(let i=0;i<n;i++){const row=document.createElement('div');row.className='panel guest-entry';row.innerHTML='<h3>お客様 '+(i+1)+'人目</h3><details class="guest-photo"><summary>写真指名を選択（0/3）</summary><div class="guest-checks">'+checks+'</div></details><label>新規指名<select class="guest-new">'+options+'</select></label><label>送り指名<select class="guest-send">'+options+'</select></label><label>飲み直し<select class="guest-drink">'+options+'</select></label>';const g=values[i]||{};row.querySelectorAll('input').forEach(x=>x.checked=(g.ids||[]).map(String).includes(x.value));row.querySelector('.guest-new').value=g.newCastId||'';row.querySelector('.guest-send').value=g.sendCastId||'';row.querySelector('.guest-drink').value=g.drinkCastId||'';const update=()=>{const selected=[...row.querySelectorAll('input:checked')];row.querySelector('summary').textContent='写真指名 '+selected.length+'/3'+(selected.length?'：'+selected.map(x=>x.parentElement.textContent.trim()).join('・'):'（なし）');row.querySelectorAll('input').forEach(x=>x.disabled=!x.checked&&selected.length>=3)};row.addEventListener('change',e=>{if(e.target.matches('.guest-new')&&e.target.value){row.querySelectorAll('input').forEach(x=>x.checked=false)}else if(e.target.matches('input')&&e.target.checked){row.querySelector('.guest-new').value=''}update();updateManualGuestSummary()});update();host.append(row)}updateManualGuestSummary()
+}
+function updateManualGuestSummary(){const host=document.getElementById('manualGuestSummary');const rows=[...document.querySelectorAll('#manualGuests .guest-entry')];host.replaceChildren();const h=document.createElement('h3');h.textContent='登録前の獲得件数';host.append(h);for(const [label,selector] of [['写真指名','input:checked'],['新規指名','.guest-new'],['送り指名','.guest-send'],['飲み直し','.guest-drink']]){const counts=new Map();for(const row of rows)for(const x of row.querySelectorAll(selector)){if(!x.value)continue;const name=x.tagName==='SELECT'?x.selectedOptions[0]?.textContent:x.parentElement.textContent.trim();counts.set(name,(counts.get(name)||0)+1)}const p=document.createElement('p');p.textContent=label+'：'+([...counts].map(([name,n])=>name+' '+n+'件').join(' ／ ')||'なし');host.append(p)}}
+let manualRevision=0;
+function resetManualVisit(){manualRevision=0;manualEditId='';manualCreateId='';document.getElementById('manualFormTitle').textContent='新規登録';document.getElementById('manualPeople').value=1;for(const id of ['manualSend','manualDrink'])document.getElementById(id).value='';document.querySelectorAll('#manualPhotoCasts input').forEach(x=>x.checked=false);renderManualGuests([])}
+function editManualVisit(v){manualRevision=v.revision;manualEditId=v.id;document.getElementById('manualFormTitle').textContent='登録済み実績の訂正';document.getElementById('manualTable').value=v.table;document.getElementById('manualPeople').value=v.partySize;document.getElementById('manualTime').value=new Date(v.time+9*3600000).toISOString().slice(11,16);document.getElementById('manualSend').value=v.sendCastId||'';document.getElementById('manualDrink').value=v.drinkCastId||'';document.querySelectorAll('#manualPhotoCasts input').forEach(x=>x.checked=(v.ids||[]).map(String).includes(x.value));renderManualGuests(v.guests||[v]);document.getElementById('manualFormTitle').scrollIntoView({block:'center'})}
+async function saveManualVisit(){
+ if(!manualReady||!staffPinCache)return;
+ const val=id=>document.getElementById(id).value,ids=[...document.querySelectorAll('#manualPhotoCasts input:checked')].map(x=>x.value),partySize=Number(val('manualPeople'));
+ const guests=readManualGuests();if(guests.length!==partySize||guests.some(g=>g.ids.length>3)||!Number.isInteger(partySize)||partySize<1||partySize>20||!val('manualTime')){manualStatus('人数・時刻・写真指名人数を確認してください');return}
+ if(!confirm('営業実績を保存しますか？ LINE通知は送信しません。'))return;
+ const btn=document.getElementById('manualSave');btn.disabled=true;
+ try{const result=await callApi('/photo/visit-save',{pin:staffPinCache,id:manualEditId||(manualCreateId||(manualCreateId=crypto.randomUUID())),revision:manualRevision,date:val('manualDay'),clock:val('manualTime'),table:val('manualTable'),partySize,ids:[],sendCastId:'',drinkCastId:'',guests});if(result.ok!==true||result.lineSent!==false)throw Error('保存結果を確認できません');resetManualVisit();await loadManualVisits();manualStatus('保存しました');refreshRequests()}catch(e){manualStatus('保存失敗：'+e.message);btn.disabled=false}
+}
+</script><style>body.kiss-restricted main,body.kiss-restricted>nav{display:none!important}#kissReadOnly{padding:16px}#kissReadOnly article{border:1px solid #6f5525;padding:12px;margin:8px 0;border-radius:8px}</style><section id="kissReadOnly" hidden><h2>スタッフ閲覧メニュー</h2><button id="kissReadRefresh">更新</button><div id="kissReadContent"></div></section><script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
+import {getAuth,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+const auth=getAuth(initializeApp({apiKey:'AIzaSyDrIO42RKi0oyjkXO-z3uH7eJcuLR8_Ils',authDomain:'zaiko-c706e.firebaseapp.com',projectId:'zaiko-c706e',appId:'1:282569206342:web:4d689f2ffc15887b6cb847'}));
+const restricted=document.getElementById('kissReadOnly');
+async function renderRestricted(user){const host=document.getElementById('kissReadContent');host.textContent='読み込み中…';try{const idToken=await user.getIdToken();const [q,c,r]=await Promise.all([callApi('/photo/requests',{idToken}),fetch(API+'/photo/casts').then(x=>{if(!x.ok)throw Error('出勤情報取得失敗');return x.json()}),callApi('/photo/all-rankings',{idToken})]);if(auth.currentUser?.uid!==user.uid)return;host.replaceChildren();function line(parent,t,tag='p'){const e=document.createElement(tag);e.textContent=t;parent.append(e);return e}line(host,'当日のタイムテーブル','h3');for(const x of q.requests||[]){const a=document.createElement('article');host.append(a);line(a,x.table+'卓','h4');for(const y of x.schedule||[])line(a,y.start+'〜'+y.end+' '+y.name)}line(host,'出勤状況','h3');for(const x of c.casts||[])if(x.active!==false)line(host,x.name+'：'+(c.attendance?.[String(x.id)]===false?'休み':'出勤'));line(host,'指名ランキング '+r.month,'h3');for(const [k,label] of Object.entries({photo:'写真指名',new:'新規指名',send:'送り指名',drink:'飲み直し'})){line(host,label,'h4');for(const [n,v] of Object.entries(r.rankings?.[k]||{}).sort((a,b)=>b[1]-a[1]))line(host,n+' '+v+'件')}}catch(e){host.textContent='取得失敗：'+e.message}}
+window.kissFirebaseAuth=auth;window.kissFirebaseSignOut=()=>signOut(auth);
+onAuthStateChanged(auth,async user=>{window.kissVerifiedFirebaseUid=null;
+ if(!document.body.classList.contains('staff-entry'))return;
+ document.body.classList.add('kiss-restricted');restricted.hidden=false;
+ if(user?.email==='kurousagiseira+staff@gmail.com'){document.getElementById('kissReadRefresh').onclick=()=>renderRestricted(user);renderRestricted(user);return}
+ if(user?.email==='kurousagiseira@gmail.com'){document.body.classList.remove('kiss-restricted');restricted.hidden=true}else{document.getElementById('kissReadContent').textContent='Portalからログインしてください';return}
+
+ if(!user||!['kurousagiseira@gmail.com','kurousagiseira+staff@gmail.com'].includes(user.email)){if(staffPinCache==='firebase-session'){remoteRequests=[];applyUnifiedPin('');location.reload()}return}
+ if(user.email!=='kurousagiseira@gmail.com')return;staffPinCache='';
+ let stage='Firebase session';try{const token=await user.getIdToken();const result=await callApi('/photo/firebase-session',{idToken:token});if(!['admin','staff'].includes(result.role))throw Error('権限応答が不正です');if(auth.currentUser?.uid!==user.uid)return;for(const endpoint of ['/photo/requests','/photo/special-history','/photo/table-details']){stage=endpoint;await callApi(endpoint,{idToken:token})}if(auth.currentUser?.uid!==user.uid||staffPinCache)return;window.kissVerifiedFirebaseUid=user.uid;applyUnifiedPin('firebase-session');refreshRequests();refreshInAppNotifications();loadSpecialHistory();refreshTablePresence()}catch(e){const panel=document.getElementById('unifiedStaffAuth');panel.hidden=false;panel.style.setProperty('display','block','important');document.getElementById('unifiedStatus').textContent='共通認証失敗 ['+stage+']：'+e.message+'。共通ホームから管理者として再ログインしてください。';console.warn('Firebase session unavailable; PIN login remains available')}
+});
+</script><script>
+window.addEventListener('storage',e=>{if(e.key==='kiss_global_logout_v1'&&e.newValue){for(const k of ['kiss_notify_pin','kiss_staff_pin','kiss_staff_notify_pin'])sessionStorage.removeItem(k);location.reload();}});
+</script>
+
+<script id="kiss-portal-home-v1">
+(()=>{const a=document.createElement('a');a.href='https://kurousagiseira-beep.github.io/photo-select-app/portal.html';a.textContent='🏠 ホームに戻る';a.setAttribute('aria-label','CLUB KISS ホームに戻る');a.style.cssText='display:block;position:relative;box-sizing:border-box;width:max-content;max-width:100%;margin:8px 12px 8px auto;padding:10px 14px;background:#dfc180;color:#111;border-radius:9px;font: bold 14px system-ui,sans-serif;text-decoration:none;';document.body.prepend(a);})();
+</script>
+</html>
