@@ -1,0 +1,30 @@
+name: Preview syntax checks
+on:
+  push:
+    paths:
+      - 'docs/*.html.txt'
+      - portal-role-preview.html
+      - .github/workflows/preview-check.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          python3 - <<'PY'
+          import pathlib,re,subprocess,tempfile
+          files=list(pathlib.Path('docs').glob('*.html.txt'))+[pathlib.Path('portal-role-preview.html')]
+          for p in files:
+              for i,m in enumerate(re.finditer(r'<script\b([^>]*)>(.*?)</script\s*>',p.read_text(),re.S|re.I)):
+                  if 'src=' in m[1]: continue
+                  with tempfile.NamedTemporaryFile(suffix='.mjs' if 'module' in m[1] else '.js',mode='w') as f:
+                      f.write(m[2]);f.flush()
+                      subprocess.run(['node','--check',f.name],check=True)
+                  print(p,i,'OK')
+          PY
