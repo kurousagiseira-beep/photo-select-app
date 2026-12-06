@@ -785,9 +785,23 @@ import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase
 import {getAuth,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
 const auth=getAuth(initializeApp({apiKey:'AIzaSyDrIO42RKi0oyjkXO-z3uH7eJcuLR8_Ils',authDomain:'zaiko-c706e.firebaseapp.com',projectId:'zaiko-c706e',appId:'1:282569206342:web:4d689f2ffc15887b6cb847'}));
 const restricted=document.getElementById('kissReadOnly');
-async function renderRestricted(user){const host=document.getElementById('kissReadContent');host.textContent='読み込み中…';try{const idToken=await user.getIdToken();const [q,c,r]=await Promise.all([callApi('/photo/requests',{idToken}),fetch(API+'/photo/casts').then(x=>{if(!x.ok)throw Error('出勤情報取得失敗');return x.json()}),callApi('/photo/all-rankings',{idToken})]);if(auth.currentUser?.uid!==user.uid)return;host.replaceChildren();function line(parent,t,tag='p'){const e=document.createElement(tag);e.textContent=t;parent.append(e);return e}line(host,'当日のタイムテーブル','h3');for(const x of q.requests||[]){const a=document.createElement('article');host.append(a);line(a,x.table+'卓','h4');for(const y of x.schedule||[])line(a,y.start+'〜'+y.end+' '+y.name)}line(host,'出勤状況','h3');for(const x of c.casts||[])if(x.active!==false)line(host,x.name+'：'+(c.attendance?.[String(x.id)]===false?'休み':'出勤'));line(host,'指名ランキング '+r.month,'h3');for(const [k,label] of Object.entries({photo:'写真指名',new:'新規指名',send:'送り指名',drink:'飲み直し'})){line(host,label,'h4');for(const [n,v] of Object.entries(r.rankings?.[k]||{}).sort((a,b)=>b[1]-a[1]))line(host,n+' '+v+'件')}}catch(e){host.textContent='取得失敗：'+e.message}}
+let restrictedGeneration=0;
+async function renderRestricted(user){
+ const generation=++restrictedGeneration,host=document.getElementById('kissReadContent');host.textContent='読み込み中…';
+ const current=()=>generation===restrictedGeneration&&auth.currentUser?.uid===user.uid;
+ function line(parent,t,tag='p'){const e=document.createElement(tag);e.textContent=t;parent.append(e);return e}
+ try{
+ const idToken=await user.getIdToken();if(!current())return;
+ const results=await Promise.allSettled([callApi('/photo/requests',{idToken}),fetch(API+'/photo/casts').then(x=>{if(!x.ok)throw Error('出勤情報取得失敗');return x.json()}),callApi('/photo/all-rankings',{idToken})]);
+ if(!current())return;host.replaceChildren();
+ const section=(i,title,draw)=>{line(host,title,'h3');if(results[i].status==='rejected'){line(host,'取得できません。更新してください。');return}try{draw(results[i].value)}catch{line(host,'表示形式を確認してください。')}};
+ section(0,'当日のタイムテーブル',q=>{for(const x of q.requests||[]){const a=document.createElement('article');host.append(a);line(a,x.table+'卓','h4');for(const y of x.schedule||[])line(a,y.start+'〜'+y.end+' '+y.name)}});
+ section(1,'出勤状況',c=>{for(const x of c.casts||[])if(x.active!==false)line(host,x.name+'：'+(c.attendance?.[String(x.id)]===false?'休み':'出勤'))});
+ section(2,'指名ランキング',r=>{line(host,r.month||'');for(const [k,label] of Object.entries({photo:'写真指名',new:'新規指名',send:'送り指名',drink:'飲み直し'})){line(host,label,'h4');for(const [n,v] of Object.entries(r.rankings?.[k]||{}).sort((a,b)=>b[1]-a[1]))line(host,n+' '+v+'件')}});
+ }catch(e){if(current())host.textContent='取得失敗：'+e.message}
+}
 window.kissFirebaseAuth=auth;window.kissFirebaseSignOut=()=>signOut(auth);
-onAuthStateChanged(auth,async user=>{window.kissVerifiedFirebaseUid=null;
+onAuthStateChanged(auth,async user=>{restrictedGeneration++;document.getElementById('kissReadContent').replaceChildren();window.kissVerifiedFirebaseUid=null;
  if(!document.body.classList.contains('staff-entry'))return;
  document.body.classList.add('kiss-restricted');restricted.hidden=false;
  if(user?.email==='kurousagiseira+staff@gmail.com'){document.getElementById('kissReadRefresh').onclick=()=>renderRestricted(user);renderRestricted(user);return}
