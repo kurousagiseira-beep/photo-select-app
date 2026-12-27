@@ -38,39 +38,23 @@ let startingCustomer=false;
 async function startCustomer(){if(startingCustomer||sending)return;
  const input=document.getElementById('customerTable'),t=input.value;
  if(!allowedTables.includes(t))return alert('お席を選択してください');
+ const requested=Number(welcomeCount);
+ if(!Number.isInteger(requested)||requested<1||requested>20)return alert('人数を選択してください');
  tableNumber=t;startingCustomer=true;noPhotoGuests.clear();
  try{
   const check=await fetch(API+'/photo/shared?table='+encodeURIComponent(t),{cache:'no-store'}),data=await check.json();
   if(!check.ok)throw Error(data.error||'共有状況を確認できません');
   let state=data.state;
   if(!state){
-   if(!welcomeCount)return alert('人数を選択してください');
-   const created=await callApi('/photo/shared',{action:'init',table:t,partySize:welcomeCount});state=created.state;
+   state=(await callApi('/photo/shared',{action:'init',table:t,partySize:requested})).state;
   }
-  // 同卓の別端末が既に選択している場合は共有参加か新規受付かを明示的に選ぶ。
-  // 共有参加では既存の選択を絶対に消さない。
   const hasSelections=state.guestSelections?.some(ids=>ids.length);
-  const joinExisting=hasSelections&&confirm('この卓では写真指名を選択中です。\n\n【OK】同じ卓の2人目として参加（選択を同期）\n【キャンセル】新しい受付として選択を全て解除');
-  if(hasSelections&&!joinExisting){
-   for(let attempt=0;attempt<3;attempt++){
-    try{
-     for(let i=0;i<state.guestSelections.length;i++){
-      if(!state.guestSelections[i]?.length)continue;
-      const cleared=await callApi('/photo/shared',{action:'select',table:t,index:i,ids:[],revision:state.revision});
-      state=cleared.state;
-     }
-     break;
-    }catch(e){
-     if(attempt===2)throw Error('前のお客様の選択を解除できませんでした。もう一度お試しください。');
-     const fresh=await fetch(API+'/photo/shared?table='+encodeURIComponent(t),{cache:'no-store'});
-     if(!fresh.ok)throw Error('席の選択状態を確認できません');
-     state=(await fresh.json()).state;
-     if(!state)throw Error('席の共有情報がありません');
-    }
-   }
+  const joinExisting=hasSelections&&confirm('この卓では写真指名を選択中です。\n\n【OK】同じ卓として参加（選択を同期）\n【キャンセル】新しい受付として設定し直す');
+  if(!joinExisting&&(hasSelections||Number(state.partySize)!==requested)){
+   // One revision-checked operation clears stale choices and resets the party count.
+   state=(await callApi('/photo/shared',{action:'init',table:t,partySize:requested,fresh:true,revision:state.revision})).state;
   }
-  // 万一解除できていない場合は受付画面へ進めない。
-  if(!joinExisting&&state.guestSelections?.some(ids=>ids.length))throw Error('前の選択が残っています。もう一度お試しください。');
+  if(!joinExisting&&(Number(state.partySize)!==requested||state.guestSelections?.some(ids=>ids.length)))throw Error('人数・指名の設定を反映できませんでした。もう一度お試しください。');
   guestIndex=joinExisting?Math.min(1,state.partySize-1):0;selected=[];guestSelections=Array.from({length:state.partySize},()=>[]);
   applySharedState(state);started=true;show('customer');
   document.getElementById('sharedStatus').textContent=joinExisting?'✓ '+t+' の指名を同卓のスマホと同期中':'✓ '+t+' の写真指名を未選択から開始しました（'+state.partySize+'名）';
