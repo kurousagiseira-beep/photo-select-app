@@ -1,0 +1,61 @@
+// Regression tests for the actual Cloudflare drop-in function (not a duplicate).
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const photoClock=m=>String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const context=vm.createContext({photoClock});
+vm.runInContext(fs.readFileSync(new URL('./photo-schedule-replacement.js',import.meta.url),'utf8'),context);
+const schedule=(item,casts,previous=[],sales={},ranks=[])=>JSON.parse(JSON.stringify(context.makePhotoSchedule(item,casts,previous,sales,ranks)));
+const fixtures=['キキ','ルパン支配人補佐','動城ハウル副店長','流川','白代表','きょうま代表補佐','輝支配人','ゆき'].map((name,i)=>({id:String(i+1),name,active:true,attending:true}));
+const item={id:'test',time:Date.parse('2026-12-29T21:03:05+09:00'),ids:['6','7','8'],partySize:3};
+const groups=rows=>{
+ const map=new Map();
+ for(const r of rows){const key=r.startMinute+'|'+r.endMinute;
+ if(!map.has(key))map.set(key,{names:[],priority:r.priority,duration:r.duration,start:r.startMinute,end:r.endMinute});
+ const g=map.get(key);assert.equal(r.priority,g.priority);g.names.push(r.name);
+ }return [...map.values()];
+};
+const repeatShape=g=>({names:g.names,priority:g.priority,duration:g.duration});
+const check=(rows,rounds,castCount)=>{
+ const g=groups(rows), perRound=g.length/rounds;
+ assert.equal(rows.length,castCount*rounds);
+ assert.equal(g.at(-1).end-g[0].start<=60,true);
+ assert.equal(g.every(x=>x.names.length<=(rounds===1?1:2)&&x.duration>=1),true);
+ assert.equal(g.slice(1).every((x,i)=>x.start===g[i].end),true);
+ const one=g.slice(0,perRound);
+ for(let r=0;r<rounds;r++){
+ const current=g.slice(r*perRound,(r+1)*perRound);
+ assert.deepEqual(current.map(repeatShape),one.map(repeatShape));
+ assert.equal(new Set(current.flatMap(x=>x.names)).size,castCount);
+ assert.equal(current.findIndex(x=>x.priority)===-1||current.slice(current.findIndex(x=>x.priority)).every(x=>x.priority),true);
+ }
+ if(one.some(x=>x.priority)&&one.some(x=>!x.priority))assert.ok(Math.min(...one.filter(x=>x.priority).map(x=>x.duration))>Math.max(...one.filter(x=>!x.priority).map(x=>x.duration)));
+ return g;
+};
+const multi=check(schedule(item,fixtures),2,8);
+assert.equal(multi[0].start,21*60+7);
+assert.deepEqual(multi.slice(0,5).map(x=>x.names),[['キキ','ルパン支配人補佐'],['動城ハウル副店長','流川'],['白代表'],['きょうま代表補佐','輝支配人'],['ゆき']]);
+assert.equal(multi.at(-1).end,22*60+7);
+const single=check(schedule({...item,partySize:1},fixtures),1,8);
+assert.equal(single.every(x=>x.names.length===1),true);
+const noPhoto=check(schedule({...item,partySize:2,ids:[]},fixtures),2,8);
+assert.equal(noPhoto.every(x=>x.names.length===2&&!x.priority),true);
+const rosa={id:'9',name:'ローザホスト長',active:true,attending:true};
+const unavailable={id:'10',name:'欠勤',attending:false};
+const inactive={id:'11',name:'無効',active:false};
+const all=[rosa,...fixtures,unavailable,inactive];
+const odd=check(schedule({...item,ids:[]},all),2,9);
+assert.deepEqual(odd[4].names,['ローザホスト長']);
+const priorityRosa=check(schedule({...item,ids:['6','7','9']},all),2,9);
+assert.deepEqual(priorityRosa[4].names,['ローザホスト長']);
+const old={id:'other',time:item.time,status:'pending',schedule:[{name:'キキ',startMinute:21*60,endMinute:21*60+15}]};
+const blocked=check(schedule(item,fixtures,[old]),2,8);assert.ok(blocked[0].start>=21*60+15);
+assert.equal(check(schedule(item,fixtures,[{...old,status:'cancel'}]),2,8)[0].start,multi[0].start);
+assert.equal(check(schedule(item,fixtures,[{...old,id:item.id}]),2,8)[0].start,multi[0].start);
+const afterMidnight={...item,time:Date.parse('2026-12-30T00:00:05+09:00')};
+const crossDay={id:'night',time:Date.parse('2026-12-29T23:56:00+09:00'),status:'pending',schedule:[{name:'キキ',startMinute:1438,endMinute:1450}]};
+assert.ok(check(schedule(afterMidnight,fixtures,[crossDay]),2,8)[0].start>=10);
+assert.deepEqual(schedule(item,[]),[]);
+for(const partySize of [1,2,3])for(let count=1;count<=13;count++)for(let selected=0;selected<=Math.min(count,3);selected++)check(schedule({...item,partySize,ids:Array.from({length:selected},(_,i)=>String(100+i))},Array.from({length:count},(_,i)=>({id:String(100+i),name:'cast'+i}))),partySize===1?1:2,count);
+console.log('Photo timetable regression tests passed (1/2/3 guests, 1–13 cast, 0–3 selected, Rosa, overlap, date rollover).');
+console.log(multi.map(x=>photoClock(x.start)+'〜'+photoClock(x.end)+' '+x.names.join('・')).join('\n'));

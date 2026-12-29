@@ -14,5 +14,6 @@ jobs:
         with:
           node-version: '22'
       - run: node development/scheduling.test.mjs
+      - run: node development/photo-schedule-replacement.test.mjs
       - run: node development/guest-names.test.mjs
       - run: node development/customer-worker.test.mjs

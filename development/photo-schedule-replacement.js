@@ -1,7 +1,7 @@
 // Replace the existing makePhotoSchedule function, not append a second declaration.
 function makePhotoSchedule(item, casts, previous, sales = {}, rankOrder = []) {
  const midnight=t=>Math.floor((t+9*3600000)/86400000)*86400000-9*3600000;
- const base=midnight(item.time), chosen=new Set(item.ids.map(String));
+ const base=midnight(item.time), chosen=new Set((item.ids||[]).map(String));
  const active=casts.filter(c=>c.active!==false&&c.attending!==false&&String(c.name||"").trim());
  const others=active.filter(c=>!chosen.has(String(c.id))).sort((a,b)=>{
  const ai=rankOrder.indexOf(String(a.id)),bi=rankOrder.indexOf(String(b.id));
@@ -9,21 +9,38 @@ function makePhotoSchedule(item, casts, previous, sales = {}, rankOrder = []) {
  if(ai>=0)return 1;if(bi>=0)return -1;
  return (Number(sales[a.id])||0)-(Number(sales[b.id])||0);
  });
- const groups=[];
- for(let i=0;i<others.length;i+=2)groups.push(others.slice(i,i+2));
- for(const c of active.filter(c=>chosen.has(String(c.id))))groups.push([c]);
- const rounds=Number(item.partySize)>1?2:1;
- const firstRound=groups.slice();
- if(rounds===2)groups.push(...firstRound);
- if(!groups.length||groups.length>60)return [];
- const weights=groups.map(g=>g.some(c=>chosen.has(String(c.id)))?2:1);
- const limit=Math.min(60,weights.reduce((a,b)=>a+b,0)*(rounds===2?10:15));
- const sum=weights.reduce((a,b)=>a+b,0), raw=weights.map(w=>(limit-groups.length)*w/sum);
+ // 1 guest: solo / one round. 2+ guests: pairs / two identical rounds.
+ const rounds=Number(item.partySize)>1?2:1, maxGroup=rounds===2?2:1;
+ const priority=active.filter(c=>chosen.has(String(c.id)));
+ const makeGroups=list=>{
+  const ordered=list.slice();
+  // Within each category, when a singleton is unavoidable, prefer Rosa.
+  // Do not move a photo-selected cast to the non-selected category.
+  if(maxGroup===2&&ordered.length%2===1){
+   const index=ordered.findIndex(c=>/ローザ|\brosa\b|\broza\b/i.test(String(c.name).normalize('NFKC')));
+   if(index>=0)ordered.push(ordered.splice(index,1)[0]);
+  }
+  const result=[];
+  for(let i=0;i<ordered.length;i+=maxGroup)result.push(ordered.slice(i,i+maxGroup));
+  return result;
+ };
+ const firstRound=[...makeGroups(others),...makeGroups(priority)];
+ const roundLimit=Math.floor(60/rounds);
+ if(!firstRound.length||firstRound.length>roundLimit)return [];
+ // Allocate once per round, then repeat the exact same groups and durations.
+ const weights=firstRound.map(g=>g.some(c=>chosen.has(String(c.id)))?2:1);
+ const sum=weights.reduce((a,b)=>a+b,0);
+ const limit=Math.min(roundLimit,sum*(rounds===2?10:15));
+ const raw=weights.map(w=>(limit-firstRound.length)*w/sum);
  const durations=raw.map(v=>1+Math.floor(v));
  const order=raw.map((v,i)=>({i,f:v-Math.floor(v)})).sort((a,b)=>b.f-a.f||weights[b.i]-weights[a.i]||a.i-b.i);
  for(let i=0,left=limit-durations.reduce((a,b)=>a+b,0);i<left;i++)durations[order[i].i]++;
+ const slots=[];
  let offset=0;
- const slots=groups.map((g,i)=>{const s={g,start:offset,end:offset+durations[i]};offset=s.end;return s});
+ for(let round=0;round<rounds;round++)for(let i=0;i<firstRound.length;i++){
+  const end=offset+durations[i];
+  slots.push({g:firstRound[i],start:offset,end});offset=end;
+ }
  const busy=[];
  for(const r of previous||[]){
  if(r.status==="cancel"||r.id===item.id||!Number.isFinite(r.time))continue;
