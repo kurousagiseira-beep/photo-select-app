@@ -641,7 +641,7 @@ async function sendSpecialNotify(){
  const message=['【CLUB KISS 登録】',specialTableLabel(payload.table)+'／'+(payload.guestIndex+1)+'人目',...added.map(specialRowLabel)].join('\n');
  out.textContent=added.length?'✓ 登録完了：'+added.map(specialRowLabel).join('／'):'登録済みのため追加なし';
  if(skipped.length)out.append('（登録済み：'+skipped.join('・')+'）');
- if(added.length){const b=document.createElement('button');b.type='button';b.textContent='内容をコピーする';b.onclick=async()=>{try{await navigator.clipboard.writeText(message);b.textContent='✓ コピー済み'}catch(e){prompt('内容をコピーしてください',message)}};out.appendChild(document.createElement('br'));out.appendChild(b);}
+ if(added.length){const b=document.createElement('button');b.type='button';b.textContent='📋 LINE用にコピー';b.onclick=async()=>{try{await navigator.clipboard.writeText(message);b.textContent='✓ コピー済み'}catch(e){prompt('内容をコピーしてください',message)}};out.appendChild(document.createElement('br'));out.appendChild(b);}
  specialCorrectionId='';specialKind='';if(none)specialCastId='';document.getElementById('specialHistoryPin').value=pin;await loadSpecialHistory();
  }catch(e){out.textContent='登録結果を確認できません：'+e.message+'。再登録前に履歴を確認してください'}
  finally{specialSending=false;renderSpecialCastButtons()}
@@ -656,12 +656,13 @@ async function loadSpecialHistory(){
   const latest=specialHistory.filter(x=>!x.correctedBy).reverse();
   out.innerHTML=latest.map(x=>'<div class="special-history-row"><div><b>'+esc(specialTableLabel(x.table))+'／'+(x.guestIndex==null?'お客様番号未登録':(Number(x.guestIndex)+1)+'人目')+'／'+esc(specialRowLabel(x))+'</b><p class="muted">'+new Date(x.time).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'})+(x.correctionOf?'（変更済み）':'')+'</p></div><button type="button" data-edit="'+esc(x.id)+'">変更する</button></div>').join('')||'<p class="muted">本日の送信履歴はありません</p>';
   out.querySelectorAll('button[data-edit]').forEach(btn=>btn.addEventListener('click',()=>editSpecialHistory(btn.dataset.edit)));
+  out.querySelectorAll('button[data-edit]').forEach(btn=>{const x=latest.find(r=>String(r.id)===btn.dataset.edit);if(!x)return;const b=document.createElement('button');b.type='button';b.textContent='📋 LINE用にコピー';b.onclick=async()=>{const msg=['【CLUB KISS 登録】',specialTableLabel(x.table)+(x.guestIndex==null?'':'／'+(Number(x.guestIndex)+1)+'人目'),specialRowLabel(x)].join('\n');try{await navigator.clipboard.writeText(msg);b.textContent='✓ コピー済み'}catch(e){prompt('内容をコピーしてください',msg)}};btn.after(b);});
  }catch(e){specialHistoryKnown=false;renderSpecialCasts();out.textContent='履歴を取得できません：'+e.message}
 }
 async function editSpecialHistory(id){
  const x=specialHistory.find(h=>h.id===id);
  if(!x||!tablePresenceKnown||!tablePresence[x.table])return alert('この席は退店済みか受付がありません');
- await chooseSpecialTable(x.table);if(!specialVisit||String(specialVisit.id)!==String(x.requestId))return alert('現在の受付と異なります');if(x.guestIndex==null&&Number(specialVisit.partySize)>1)return alert('旧履歴はお客様番号が不明なため、個別確認が必要です');specialGuestIndex=x.guestIndex??0;specialTable=x.table;specialCastId=x.kind===NO_SEND_KIND?'':x.castId;specialKind=x.kind===NO_SEND_KIND?'送り指名':x.kind;specialCorrectionId=x.id;
+ await chooseSpecialTable(x.table);if(!specialVisit||String(specialVisit.id)!==String(x.requestId))return alert('現在の受付と異なります');if(x.guestIndex==null&&Number(specialVisit.partySize)>1){const raw=prompt('旧履歴のお客様番号を入力してください（1〜'+specialVisit.partySize+'）');if(raw===null)return;const n=Number(raw);if(!Number.isInteger(n)||n<1||n>Number(specialVisit.partySize))return alert('番号を確認してください');if(!confirm(n+'人目として既存履歴を確定しますか？'))return;try{await callApi('/photo/special-notify',{pin:document.getElementById('specialHistoryPin').value.trim()||staffPinCache,table:x.table,requestId:x.requestId,guestIndex:n-1,kind:x.kind,castId:x.castId,correctionId:x.id});await loadSpecialHistory();alert('お客様番号を確定しました')}catch(e){alert(e.message)}return;}specialGuestIndex=x.guestIndex??0;specialTable=x.table;specialCastId=x.kind===NO_SEND_KIND?'':x.castId;specialKind=x.kind===NO_SEND_KIND?'送り指名':x.kind;specialCorrectionId=x.id;
  renderSpecialCasts();renderSpecialActions();
  document.getElementById('specialResult').textContent='変更中：'+specialTableLabel(x.table)+'／'+x.castName+'／'+x.kind+'。キャストまたは通知内容を変更して送信してください';
  document.getElementById(x.kind===NO_SEND_KIND?'specialCastStep':'specialActionStep').scrollIntoView({block:'center',behavior:'smooth'});
@@ -967,10 +968,4 @@ onAuthStateChanged(auth,async user=>{window.kissVerifiedFirebaseUid=null;
  let stage='Firebase session';try{const token=await user.getIdToken();const result=await callApi('/photo/firebase-session',{idToken:token});if(!['admin','staff'].includes(result.role))throw Error('権限応答が不正です');if(staffPinCache)return;for(const endpoint of ['/photo/requests','/photo/special-history','/photo/table-details']){stage=endpoint;await callApi(endpoint,{idToken:token})}if(auth.currentUser?.uid!==user.uid||staffPinCache)return;window.kissVerifiedFirebaseUid=user.uid;applyUnifiedPin('firebase-session');refreshRequests();refreshInAppNotifications();loadSpecialHistory();refreshTablePresence();if(document.body.classList.contains('staff-manual-focus'))openManualVisits()}catch(e){const panel=document.getElementById('unifiedStaffAuth');panel.hidden=false;panel.style.setProperty('display','block','important');document.getElementById('unifiedStatus').textContent='共通認証失敗 ['+stage+']：'+e.message+'。従来のPINで認証できます。';console.warn('Firebase session unavailable; PIN login remains available')}
 });
 </script><script>
-window.addEventListener('storage',e=>{if(e.key==='kiss_global_logout_v1'&&e.newValue){for(const k of ['kiss_notify_pin','kiss_staff_pin','kiss_staff_notify_pin'])sessionStorage.removeItem(k);location.reload();}});
-</script>
-
-<script id="kiss-portal-home-v1">
-(()=>{const a=document.createElement('a');a.href='https://kurousagiseira-beep.github.io/photo-select-app/portal.html';a.textContent='🏠 ホームに戻る';a.setAttribute('aria-label','CLUB KISS ホームに戻る');a.style.cssText='display:block;position:relative;box-sizing:border-box;width:max-content;max-width:100%;margin:8px 12px 8px auto;padding:10px 14px;background:#dfc180;color:#111;border-radius:9px;font: bold 14px system-ui,sans-serif;text-decoration:none;';document.body.prepend(a);})();
-</script>
-</html>
+window.addEventListener('storage',e=>{if(e.key==='kiss_global_logout_v1'&&e.newValue){for(const k of ['kiss_notify_pi
